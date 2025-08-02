@@ -1,12 +1,12 @@
-import RootNavigation from './src/navigation';
-import { NavigationContainer } from '@react-navigation/native';
+import RootNavigation from "./src/navigation";
+import { NavigationContainer } from "@react-navigation/native";
 import {
   useFonts,
   Nunito_400Regular,
   Nunito_500Medium,
   Nunito_600SemiBold,
   Nunito_700Bold,
-} from '@expo-google-fonts/nunito';
+} from "@expo-google-fonts/nunito";
 
 // Dependency for Firebase
 // npx expo install firebase

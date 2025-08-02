@@ -1,65 +1,62 @@
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import React, { useState } from 'react';
-import {
-  Alert,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { firebaseAuth } from '../../config/FirebaseConfig';
-import styles from '../../styles/AppStyles';
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
+import React, { useState } from "react";
+import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { firebaseAuth, firebaseDB } from "../../config/FirebaseConfig";
+import styles from "../../styles/AppStyles";
 
 const SignUpScreen: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
 }) => {
+  const userRole = ["landlord", "tenant"];
   const [userObject, setUserObject] = useState({
-    email: '',
-    password: '',
-    confirmPassword: '',
-    error: '',
+    email: "",
+    password: "",
+    confirmPassword: "",
+    role: "tenant",
+    error: "",
   });
 
   async function onSignUp() {
-    if (userObject.email === '' || userObject.password === '') {
+    const { email, password, confirmPassword, role } = userObject;
+
+    if (!email || !password || !confirmPassword) {
       setUserObject({
         ...userObject,
-        error: '* Please fill out all mandatory fields',
+        error: "* Please fill out all mandatory fields.",
       });
       return;
     }
 
-    if (userObject.password !== userObject.confirmPassword) {
-      setUserObject({
-        ...userObject,
-        error: '* Passwords not matching',
-      });
+    if (password !== confirmPassword) {
+      setUserObject({ ...userObject, error: "* Passwords do not match." });
       return;
     }
 
     try {
-      await createUserWithEmailAndPassword(
-        firebaseAuth,
-        userObject.email,
-        userObject.password
-      ).then((result) => {
-        Alert.alert(
-          'User Created Successfully!',
-          `Welcome ${result.user.email}`
-        );
-      });
-    } catch (err) {
+      await createUserWithEmailAndPassword(firebaseAuth, email, password).then(
+        async (result) => {
+          Alert.alert(
+            "User Created Successfully!",
+            `Welcome ${result.user.email}`
+          );
+          await setDoc(doc(firebaseDB, "users", result.user.uid), {
+            email,
+            role,
+          });
+        }
+      );
+    } catch (err: any) {
       console.log(err);
-      setUserObject({ ...userObject, error: `${err.message}` });
+      setUserObject({ ...userObject, error: err.message });
     }
   }
 
   return (
     <View style={styles.container}>
       <Text style={styles.appTitle}>Welcome to RentHub</Text>
-      <Text style={styles.subtitle}>Sign up for your new account</Text>
+      <Text style={styles.subtitle}>Create a new account</Text>
 
       <TextInput
         style={styles.inputStyle}
@@ -102,6 +99,33 @@ const SignUpScreen: React.FC<NativeStackScreenProps<any>> = ({
         autoCapitalize="none"
       />
 
+      <View style={{ marginVertical: 10 }}>
+        <Text style={{ fontWeight: "bold", fontSize: 16 }}>Select Role:</Text>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-around",
+            marginBottom: 16,
+            marginTop: 8,
+          }}
+        >
+          {userRole.map((role, index) => (
+            <TouchableOpacity
+              key={index}
+              style={styles.radioItem}
+              onPress={() => setUserObject({ ...userObject, role })}
+            >
+              <View style={styles.radioCircle}>
+                {userObject.role === role && <View style={styles.radioDot} />}
+              </View>
+              <Text style={styles.radioLabel}>
+                {role.charAt(0).toUpperCase() + role.slice(1)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
       {!!userObject.error && (
         <Text style={styles.errorText}>{userObject.error}</Text>
       )}
@@ -112,12 +136,10 @@ const SignUpScreen: React.FC<NativeStackScreenProps<any>> = ({
 
       <TouchableOpacity
         style={styles.altAuthOption}
-        onPress={() => {
-          navigation.navigate('SignInScreen');
-        }}
+        onPress={() => navigation.navigate("SignInScreen")}
       >
-        <Text style={[styles.buttonText, { textDecorationLine: 'underline' }]}>
-          Sign in to your existing account
+        <Text style={[styles.buttonText, { textDecorationLine: "underline" }]}>
+          Already have an account? Sign in
         </Text>
       </TouchableOpacity>
     </View>
