@@ -1,11 +1,11 @@
-import { doc, getDoc } from "firebase/firestore";
-import React, { useEffect, useState } from "react";
-import { firebaseDB } from "../config/FirebaseConfig";
-import { userAuthentication } from "../config/userAuthentication";
-import HomeStack from "./HomeStack";
-import LandlordStack from "./LandlordStack";
-import TenantStack from "./TenantStack";
-import WelcomeStack from "./WelcomeStack";
+import { doc, getDoc } from 'firebase/firestore';
+import React, { useEffect, useState } from 'react';
+import { firebaseDB } from '../config/FirebaseConfig';
+import { userAuthentication } from '../config/userAuthentication';
+import HomeStack from './HomeStack';
+import LandlordStack from './LandlordStack';
+import TenantStack from './TenantStack';
+import WelcomeStack from './WelcomeStack';
 
 const RootNavigation = () => {
   const { user } = userAuthentication();
@@ -16,15 +16,15 @@ const RootNavigation = () => {
     const fetchRole = async () => {
       if (user) {
         try {
-          const userDoc = await getDoc(doc(firebaseDB, "users", user.uid));
+          const userDoc = await getDoc(doc(firebaseDB, 'Users', user.uid));
           if (userDoc.exists()) {
             setRole(userDoc.data().role);
           } else {
-            console.warn("User document not found.");
+            console.warn('User document not found.');
             setRole(null);
           }
         } catch (err) {
-          console.error("Error fetching role:", err);
+          console.error('Error fetching role:', err);
           setRole(null);
         }
       }
@@ -36,9 +36,9 @@ const RootNavigation = () => {
 
   if (!user) return <WelcomeStack />;
   if (loading) return null;
-
-  if (role === "landlord") return <LandlordStack />;
-  if (role === "tenant") return <TenantStack />;
+  console.log(`Role: ${role}`);
+  if (role === 'landlord') return <LandlordStack />;
+  if (role === 'tenant') return <TenantStack />;
   return <HomeStack />;
 };
 

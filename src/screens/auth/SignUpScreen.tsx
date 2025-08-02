@@ -1,21 +1,21 @@
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
-import React, { useState } from "react";
-import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { firebaseAuth, firebaseDB } from "../../config/FirebaseConfig";
-import styles from "../../styles/AppStyles";
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import React, { useState } from 'react';
+import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { firebaseAuth, firebaseDB } from '../../config/FirebaseConfig';
+import styles from '../../styles/AppStyles';
 
 const SignUpScreen: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
 }) => {
-  const userRole = ["landlord", "tenant"];
+  const userRole = ['landlord', 'tenant'];
   const [userObject, setUserObject] = useState({
-    email: "",
-    password: "",
-    confirmPassword: "",
-    role: "tenant",
-    error: "",
+    email: '',
+    password: '',
+    confirmPassword: '',
+    role: 'tenant',
+    error: '',
   });
 
   async function onSignUp() {
@@ -24,13 +24,13 @@ const SignUpScreen: React.FC<NativeStackScreenProps<any>> = ({
     if (!email || !password || !confirmPassword) {
       setUserObject({
         ...userObject,
-        error: "* Please fill out all mandatory fields.",
+        error: '* Please fill out all mandatory fields.',
       });
       return;
     }
 
     if (password !== confirmPassword) {
-      setUserObject({ ...userObject, error: "* Passwords do not match." });
+      setUserObject({ ...userObject, error: '* Passwords do not match.' });
       return;
     }
 
@@ -38,10 +38,10 @@ const SignUpScreen: React.FC<NativeStackScreenProps<any>> = ({
       await createUserWithEmailAndPassword(firebaseAuth, email, password).then(
         async (result) => {
           Alert.alert(
-            "User Created Successfully!",
+            'User Created Successfully!',
             `Welcome ${result.user.email}`
           );
-          await setDoc(doc(firebaseDB, "users", result.user.uid), {
+          await setDoc(doc(firebaseDB, 'Users', result.user.uid), {
             email,
             role,
           });
@@ -100,11 +100,11 @@ const SignUpScreen: React.FC<NativeStackScreenProps<any>> = ({
       />
 
       <View style={{ marginVertical: 10 }}>
-        <Text style={{ fontWeight: "bold", fontSize: 16 }}>Select Role:</Text>
+        <Text style={{ fontWeight: 'bold', fontSize: 16 }}>Select Role:</Text>
         <View
           style={{
-            flexDirection: "row",
-            justifyContent: "space-around",
+            flexDirection: 'row',
+            justifyContent: 'space-around',
             marginBottom: 16,
             marginTop: 8,
           }}
@@ -136,9 +136,9 @@ const SignUpScreen: React.FC<NativeStackScreenProps<any>> = ({
 
       <TouchableOpacity
         style={styles.altAuthOption}
-        onPress={() => navigation.navigate("SignInScreen")}
+        onPress={() => navigation.navigate('SignInScreen')}
       >
-        <Text style={[styles.buttonText, { textDecorationLine: "underline" }]}>
+        <Text style={[styles.buttonText, { textDecorationLine: 'underline' }]}>
           Already have an account? Sign in
         </Text>
       </TouchableOpacity>
