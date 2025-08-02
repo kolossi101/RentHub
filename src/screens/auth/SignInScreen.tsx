@@ -1,46 +1,42 @@
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import React, { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  Alert,
-} from 'react-native';
-import { firebaseAuth } from '../../config/FirebaseConfig';
-import styles from '../../styles/AppStyles';
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+import React, { useState } from "react";
+import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { firebaseAuth, firebaseDB } from "../../config/FirebaseConfig";
+import styles from "../../styles/AppStyles";
 
 const SignInScreen: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
 }) => {
   const [userObject, setUserObject] = useState({
-    email: '',
-    password: '',
-    error: '',
+    email: "",
+    password: "",
+    error: "",
   });
 
   async function onSignIn() {
-    if (userObject.email === '' || userObject.password === '') {
+    const { email, password } = userObject;
+
+    if (!email || !password) {
       setUserObject({
         ...userObject,
-        error: 'Email and Password is mandatory!',
+        error: "Email and Password are required!",
       });
       return;
     }
 
     try {
-      await signInWithEmailAndPassword(
+        await signInWithEmailAndPassword(
         firebaseAuth,
-        userObject.email,
-        userObject.password
+        email,
+        password
       ).then((result) => {
         Alert.alert('SignIn Successful!', `Welcome ${result.user.email}`);
       });
-    } catch (err) {
+    } catch (err: any) {
       console.log(err);
-      setUserObject({ ...userObject, error: `${err.message}` });
+      setUserObject({ ...userObject, error: err.message });
     }
   }
 
@@ -48,6 +44,7 @@ const SignInScreen: React.FC<NativeStackScreenProps<any>> = ({
     <View style={styles.container}>
       <Text style={styles.appTitle}>Welcome to RentHub</Text>
       <Text style={styles.subtitle}>Sign in to your account</Text>
+
       <TextInput
         style={styles.inputStyle}
         value={userObject.email}
@@ -84,12 +81,10 @@ const SignInScreen: React.FC<NativeStackScreenProps<any>> = ({
 
       <TouchableOpacity
         style={styles.altAuthOption}
-        onPress={() => {
-          navigation.navigate('SignUpScreen');
-        }}
+        onPress={() => navigation.navigate("SignUpScreen")}
       >
-        <Text style={[styles.buttonText, { textDecorationLine: 'underline' }]}>
-          Sign Up for your new account
+        <Text style={[styles.buttonText, { textDecorationLine: "underline" }]}>
+          Don't have an account? Sign up
         </Text>
       </TouchableOpacity>
     </View>

@@ -1,6 +1,6 @@
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { useEffect, useState } from 'react';
-import { firebaseAuth } from './FirebaseConfig';
+import { onAuthStateChanged, User } from "firebase/auth";
+import { useEffect, useState } from "react";
+import { firebaseAuth } from "./FirebaseConfig";
 
 export function userAuthentication() {
   const [user, setUser] = useState<User>();
