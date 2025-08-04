@@ -1,5 +1,5 @@
 // screens/Landlord/MyPropertiesScreen.tsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   Switch,
   Alert,
   TouchableOpacity,
-} from "react-native";
+} from 'react-native';
 import {
   collection,
   doc,
@@ -16,23 +16,36 @@ import {
   query,
   updateDoc,
   where,
-} from "firebase/firestore";
-import { firebaseDB } from "../../config/FirebaseConfig";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import AntDesign from "react-native-vector-icons/AntDesign";
-import Icon from "react-native-vector-icons/MaterialIcons";
-const placeholderUserId = "demo-user-123";
+} from 'firebase/firestore';
+import { useFocusEffect } from '@react-navigation/native';
+import { firebaseDB } from '../../config/FirebaseConfig';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import { userAuthentication } from '../../config/userAuthentication';
+//const placeholderUserId = 'demo-user-123';
 
 const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
 }) => {
+  const { user } = userAuthentication();
   const [properties, setProperties] = useState<any[]>([]);
 
   const fetchProperties = async () => {
     try {
+      console.log('User object:', user);
+
+      console.log('User info:');
+      console.log(JSON.stringify(user?.uid));
+
+      if (!user?.uid) {
+        Alert.alert('Error', 'User not authenticated. Please sign in again.');
+        return;
+      }
+
       const q = query(
-        collection(firebaseDB, "properties"),
-        where("ownerId", "==", placeholderUserId)
+        collection(firebaseDB, 'properties'),
+        where('ownerId', '==', user?.uid)
       );
 
       const snapshot = await getDocs(q);
@@ -43,27 +56,32 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
 
       setProperties(items);
     } catch (error) {
-      console.error("Error fetching properties:", error);
-      Alert.alert("Error", "Failed to load properties.");
+      console.error('Error fetching properties:', error);
+      Alert.alert('Error', 'Failed to load properties.');
     }
   };
 
   const toggleIsActive = async (propertyId: string, currentStatus: boolean) => {
     try {
-      const ref = doc(firebaseDB, "properties", propertyId);
+      const ref = doc(firebaseDB, 'properties', propertyId);
       await updateDoc(ref, {
         isActive: !currentStatus,
       });
       fetchProperties(); // Refresh list
     } catch (err) {
-      console.error("Failed to toggle status:", err);
-      Alert.alert("Error", "Failed to update property status.");
+      console.error('Failed to toggle status:', err);
+      Alert.alert('Error', 'Failed to update property status.');
     }
   };
 
-  useEffect(() => {
-    fetchProperties();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      if (user?.uid) {
+        fetchProperties();
+      }
+    }, [user?.uid])
+  );
+
   const renderItem = ({ item }: { item: any }) => (
     <View style={styles.card}>
       <Text style={styles.title}>{item.title}</Text>
@@ -72,7 +90,7 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
       <Text style={styles.detail}>Location: {item.location}</Text>
 
       <View style={styles.toggleRow}>
-        <Text>Status: {item.isActive ? "Active" : "Inactive"}</Text>
+        <Text>Status: {item.isActive ? 'Active' : 'Inactive'}</Text>
         <Switch
           value={item.isActive}
           onValueChange={() => toggleIsActive(item.id, item.isActive)}
@@ -83,7 +101,7 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
       <TouchableOpacity
         style={styles.editButton}
         onPress={() =>
-          navigation.navigate("EditProperty", { propertyId: item.id })
+          navigation.navigate('EditProperty', { propertyId: item.id })
         }
       >
         <AntDesign name="edit" size={22} color="#0984e3" />
@@ -96,7 +114,7 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
       <View style={styles.header}>
         <Text style={styles.headerText}>My Properties</Text>
         <TouchableOpacity
-          onPress={() => navigation.navigate("ListProperty")}
+          onPress={() => navigation.navigate('ListProperty')}
           style={styles.addButton}
         >
           <Icon name="add" size={20} color="#10ac84" />
@@ -119,48 +137,48 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: "#fff",
+    backgroundColor: '#fff',
   },
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     padding: 16,
-    alignItems: "center",
-    backgroundColor: "#fff",
+    alignItems: 'center',
+    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
+    borderBottomColor: '#eee',
   },
   headerText: {
     fontSize: 20,
-    fontWeight: "700",
+    fontWeight: '700',
   },
   card: {
     padding: 16,
     marginBottom: 12,
-    backgroundColor: "#cadcee9a",
+    backgroundColor: '#cadcee9a',
     borderRadius: 8,
     borderWidth: 1.5,
   },
   title: {
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: '700',
   },
   addButton: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
   },
 
   addText: {
-    color: "#10ac84",
-    fontWeight: "600",
+    color: '#10ac84',
+    fontWeight: '600',
     fontSize: 16,
   },
 
   description: {
     marginTop: 4,
     fontSize: 14,
-    color: "#555",
+    color: '#555',
   },
   detail: {
     fontSize: 14,
@@ -168,12 +186,12 @@ const styles = StyleSheet.create({
   },
   toggleRow: {
     marginTop: 10,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   editButton: {
-    position: "absolute",
+    position: 'absolute',
     top: 10,
     right: 10,
     padding: 6,

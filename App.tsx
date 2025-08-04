@@ -1,12 +1,12 @@
-import RootNavigation from "./src/navigation";
-import { NavigationContainer } from "@react-navigation/native";
+import RootNavigation from './src/navigation';
+import { NavigationContainer } from '@react-navigation/native';
 import {
   useFonts,
   Nunito_400Regular,
   Nunito_500Medium,
   Nunito_600SemiBold,
   Nunito_700Bold,
-} from "@expo-google-fonts/nunito";
+} from '@expo-google-fonts/nunito';
 
 // Dependency for Firebase
 // npx expo install firebase
@@ -15,6 +15,7 @@ import {
 // npx expo install react-native-screens react-native-safe-area-context
 // npm install dotenv
 // npm install @expo-google-fonts/nunito
+// npm install @react-navigation/bottom-tabs
 
 export default function App() {
   const [fontsLoaded] = useFonts({
