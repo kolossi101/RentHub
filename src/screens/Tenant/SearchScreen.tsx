@@ -5,11 +5,14 @@ import {
   TextInput,
   FlatList,
   StyleSheet,
+  TouchableOpacity,
+  Image,
 } from "react-native";
 import { firebaseDB } from "../../config/FirebaseConfig";
 import { collection, getDocs } from "firebase/firestore";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-const SearchScreen = () => {
+const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
   const [searchText, setSearchText] = useState<string>("");
   const [allProperties, setAllProperties] = useState<any[]>([]);
   const [filteredProperties, setFilteredProperties] = useState<any[]>([]);
@@ -17,8 +20,8 @@ const SearchScreen = () => {
   useEffect(() => {
     const fetchProperties = async () => {
       try {
-        const snapshot = await getDocs(collection(firebaseDB, "properties"));
-        const properties = snapshot.docs.map((doc) => ({
+        const propertyDocs = await getDocs(collection(firebaseDB, "properties"));
+        const properties = propertyDocs.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         }));
@@ -41,6 +44,19 @@ const SearchScreen = () => {
     setFilteredProperties(filtered);
   };
 
+  const renderProperty = ({ item }: { item: any }) => (
+    <TouchableOpacity
+      style={styles.card}
+      onPress={() =>
+        navigation.navigate("PropertyDetailScreen", { property: item })
+      }
+    >
+      <Text style={styles.title}>{item.title}</Text>
+      <Text>Price: ${item.price}</Text>
+      <Text>Location: {item.location}</Text>
+    </TouchableOpacity>
+  );
+
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Search Properties</Text>
@@ -55,15 +71,10 @@ const SearchScreen = () => {
       <FlatList
         data={filteredProperties}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.title}>{item.title}</Text>
-            <Text>Description: {item.description}</Text>
-            <Text>Price: ${item.price}</Text>
-            <Text>Location: {item.location}</Text>
-          </View>
-        )}
-        ListEmptyComponent={<Text style={styles.no_result}>No results found.</Text>}
+        renderItem={renderProperty}
+        ListEmptyComponent={
+          <Text style={styles.no_result}>No results found.</Text>
+        }
       />
     </View>
   );
@@ -92,6 +103,12 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: "#cadcee9a",
     padding: 15,
+    borderRadius: 6,
+    marginBottom: 10,
+  },
+  image: {
+    width: "100%",
+    height: 150,
     borderRadius: 6,
     marginBottom: 10,
   },
