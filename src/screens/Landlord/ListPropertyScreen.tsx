@@ -15,7 +15,7 @@ const ListPropertyScreen = () => {
   const { user } = userAuthentication();
   console.log(JSON.stringify(user));
   // Instead, use a placeholder
-  //const placeholderUserId = 'demo-user-123';
+  const placeholderUserId = 'demo-user-123';
 
   const [property, setProperty] = useState({
     title: '',
@@ -35,7 +35,7 @@ const ListPropertyScreen = () => {
       return;
     }
 
-    if (!user.uid) {
+    if (!user?.uid) {
       Alert.alert('Error', 'User not authenticated. Please sign in again.');
       return;
     }
