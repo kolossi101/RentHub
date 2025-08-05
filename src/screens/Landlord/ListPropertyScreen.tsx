@@ -40,7 +40,7 @@ const ListPropertyScreen = () => {
       return;
     }
 
-    console.log(`List property user id: ${user.uid}`);
+    console.log(`List property user id: ${user?.uid}`);
 
     try {
       await addDoc(collection(firebaseDB, 'properties'), {
