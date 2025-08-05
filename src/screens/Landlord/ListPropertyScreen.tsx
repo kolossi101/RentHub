@@ -35,12 +35,12 @@ const ListPropertyScreen = () => {
       return;
     }
 
-    if (!user.uid) {
+    if (!user?.uid) {
       Alert.alert('Error', 'User not authenticated. Please sign in again.');
       return;
     }
 
-    console.log(`List property user id: ${user.uid}`);
+    console.log(`List property user id: ${user?.uid}`);
 
     try {
       await addDoc(collection(firebaseDB, 'properties'), {

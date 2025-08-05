@@ -1,13 +1,66 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
+  TouchableOpacity,
+  Alert,
 } from "react-native";
+import { firebaseDB } from "../../config/FirebaseConfig";
+import { doc, setDoc, getDoc } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 
 const PropertyDetailScreen = ({ route, navigation }: any) => {
   const { property } = route.params;
+  const [ownerID, setOwnerID] = useState<string | null>(null);
+  const [isShortlisted, setIsShortlisted] = useState(false);
+
+  useEffect(() => {
+    const auth = getAuth();
+    const user = auth.currentUser;
+    if (user) {
+      setOwnerID(user.uid);
+      checkIfShortlisted(user.uid);
+    } else {
+      Alert.alert("Authentication Error", "Please log in to shortlist properties");
+    }
+  }, []);
+
+  // Check if this property is already shortlisted by the user
+  const checkIfShortlisted = async (uid: string) => {
+    try {
+      const docRef = doc(firebaseDB, "shortlist", uid, "properties", property.id);
+      const docSnap = await getDoc(docRef);
+      setIsShortlisted(docSnap.exists());
+    } catch (error) {
+      console.error("Error checking shortlist status:", error);
+    }
+  };
+
+  // Add property to shortlist
+  const handleShortlist = async () => {
+    if (!ownerID) {
+      Alert.alert("Authentication Error", "Please log in to shortlist properties");
+      return;
+    }
+    try {
+      const docRef = doc(firebaseDB, "shortlist", ownerID, "properties", property.id);
+      await setDoc(docRef, {
+        title: property.title,
+        description: property.description,
+        price: property.price,
+        location: property.location,
+        ownerId: property.ownerId,
+        addedAt: new Date(),
+      });
+      setIsShortlisted(true);
+      Alert.alert("Success", "Property added to your shortlist.");
+    } catch (error) {
+      Alert.alert("Error", "Failed to add property to shortlist.");
+      console.error("Shortlist error:", error);
+    }
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -37,6 +90,23 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
         <Text style={styles.heading}>Owner ID:</Text>
         <Text style={styles.value}>{property.ownerId}</Text>
       </View>
+
+      <TouchableOpacity
+        style={[styles.button, isShortlisted ? styles.buttonDisabled : styles.buttonActive]}
+        onPress={handleShortlist}
+        disabled={isShortlisted}
+      >
+        <Text style={styles.buttonText}>
+          {isShortlisted ? "Shortlisted" : "Add to Shortlist"}
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.viewShortlistButton}
+        onPress={() => navigation.navigate("ShortlistScreen")}
+      >
+        <Text style={styles.viewShortlistText}>View My Shortlist</Text>
+      </TouchableOpacity>
     </ScrollView>
   );
 };
@@ -55,7 +125,7 @@ const styles = StyleSheet.create({
   detail_box: {
     width: "100%",
     marginBottom: 10,
-    backgroundColor: "#cadcee9a", 
+    backgroundColor: "#cadcee9a",
     padding: 15,
     borderRadius: 6,
   },
@@ -68,6 +138,31 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "#57606f",
     marginTop: 4,
+  },
+  button: {
+    marginTop: 20,
+    paddingVertical: 12,
+    paddingHorizontal: 25,
+    borderRadius: 6,
+  },
+  buttonActive: {
+    backgroundColor: "#1e90ff",
+  },
+  buttonDisabled: {
+    backgroundColor: "#7f8c8d",
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  viewShortlistButton: {
+    marginTop: 15,
+  },
+  viewShortlistText: {
+    color: "#1e90ff",
+    fontSize: 16,
+    textDecorationLine: "underline",
   },
 });
 
