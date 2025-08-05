@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-} from 'react-native';
+} from "react-native";
 import {
   collection,
   getDocs,
@@ -14,10 +14,10 @@ import {
   where,
   updateDoc,
   doc,
-} from 'firebase/firestore';
-import { firebaseDB } from '../../config/FirebaseConfig';
-import { userAuthentication } from '../../config/userAuthentication';
-//const dummyLandlordId = 'demo-user-123';
+} from "firebase/firestore";
+import { firebaseDB } from "../../config/FirebaseConfig";
+import { userAuthentication } from "../../config/userAuthentication";
+const dummyLandlordId = "demo-user-123";
 
 const ViewRequestsScreen = () => {
   const [requests, setRequests] = useState<any[]>([]);
@@ -91,6 +91,8 @@ const ViewRequestsScreen = () => {
 
   const renderItem = ({ item }: { item: any }) => {
     const property = properties.find((p) => p.id === item.propertyId);
+    const isPending = item.status === "pending";
+
     return (
       <View style={styles.card}>
         <Text style={styles.title}>
@@ -99,14 +101,16 @@ const ViewRequestsScreen = () => {
         <Text style={styles.detail}>Message: {item.message}</Text>
         <Text style={styles.detail}>Status: {item.status}</Text>
 
-        <View style={styles.actionRow}>
+        {isPending && (
+          <View style={styles.actionRow}>
           <TouchableOpacity onPress={() => updateStatus(item.id, 'approved')}>
-            <Text style={styles.approve}>Approve</Text>
-          </TouchableOpacity>
+              <Text style={styles.approve}>Approve</Text>
+            </TouchableOpacity>
           <TouchableOpacity onPress={() => updateStatus(item.id, 'denied')}>
-            <Text style={styles.deny}>Deny</Text>
-          </TouchableOpacity>
-        </View>
+              <Text style={styles.deny}>Deny</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     );
   };
@@ -132,29 +136,29 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     padding: 16,
-    alignItems: 'center',
-    backgroundColor: '#fff',
+    alignItems: "center",
+    backgroundColor: "#fff",
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: "#eee",
   },
   headerText: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   card: {
-    backgroundColor: '#f1f2f6',
+    backgroundColor: "#f1f2f6",
     padding: 16,
     borderRadius: 8,
     marginBottom: 12,
   },
   title: {
-    fontWeight: 'bold',
+    fontWeight: "bold",
     fontSize: 16,
   },
   detail: {
@@ -163,15 +167,15 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     marginTop: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   approve: {
-    color: '#10ac84',
-    fontWeight: '600',
+    color: "#10ac84",
+    fontWeight: "600",
   },
   deny: {
-    color: 'red',
-    fontWeight: '600',
+    color: "red",
+    fontWeight: "600",
   },
 });
