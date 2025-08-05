@@ -1,7 +1,8 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import React from 'react';
-import SearchScreen from '../screens/Tenant/SearchScreen';
-import PropertyDetailScreen from '../screens/Tenant/PropertyDetailScreen';
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import React from "react";
+import SearchScreen from "../screens/Tenant/SearchScreen";
+import PropertyDetailScreen from "../screens/Tenant/PropertyDetailScreen";
+import TenantHomeScreen from "../screens/Tenant/TenantHomeScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -10,13 +11,14 @@ const TenantStack = () => {
     <Stack.Navigator>
       <Stack.Screen
         name="TenantHome"
-        component={SearchScreen}
-        options={{ title: 'Tenant Dashboard' }}
+        component={TenantHomeScreen}
+        options={{ title: "Tenant Dashboard" }}
       />
+      
       <Stack.Screen
-        name="PropertyDetailScreen" 
+        name="PropertyDetailScreen"
         component={PropertyDetailScreen}
-        options={{ title: 'Property Details' }}
+        options={{ title: "Property Details" }}
       />
       {/* To do: Add screens like PropertyDetails, Shortlist, etc. */}
     </Stack.Navigator>

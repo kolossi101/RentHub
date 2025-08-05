@@ -59,7 +59,6 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => 
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Search Properties</Text>
 
       <TextInput
         style={styles.input}
