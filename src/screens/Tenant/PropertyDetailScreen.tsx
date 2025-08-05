@@ -1,13 +1,35 @@
-import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-} from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Alert } from "react-native";
+import { doc, getDoc } from "firebase/firestore";
+import { firebaseDB } from "../../config/FirebaseConfig";
 
 const PropertyDetailScreen = ({ route, navigation }: any) => {
   const { property } = route.params;
+  const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
+  const [loadingEmail, setLoadingEmail] = useState(true);
+
+  useEffect(() => {
+    const fetchOwnerEmail = async () => {
+      try {
+        const userDocRef = doc(firebaseDB, "Users", property.ownerId);
+        const userDocSnap = await getDoc(userDocRef);
+
+        if (userDocSnap.exists()) {
+          const userData = userDocSnap.data();
+          setOwnerEmail(userData.email || "No email found");
+        } else {
+          setOwnerEmail("User not found");
+        }
+      } catch (error) {
+        console.error("Error fetching owner email:", error);
+        setOwnerEmail("Error loading email");
+      } finally {
+        setLoadingEmail(false);
+      }
+    };
+
+    fetchOwnerEmail();
+  }, [property.ownerId]);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -34,8 +56,12 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
       </View>
 
       <View style={styles.detail_box}>
-        <Text style={styles.heading}>Owner ID:</Text>
-        <Text style={styles.value}>{property.ownerId}</Text>
+        <Text style={styles.heading}>Owner Email:</Text>
+        {loadingEmail ? (
+          <Text style={styles.value}>Loading...</Text>
+        ) : (
+          <Text style={styles.value}>{ownerEmail}</Text>
+        )}
       </View>
     </ScrollView>
   );
@@ -55,7 +81,7 @@ const styles = StyleSheet.create({
   detail_box: {
     width: "100%",
     marginBottom: 10,
-    backgroundColor: "#cadcee9a", 
+    backgroundColor: "#cadcee9a",
     padding: 15,
     borderRadius: 6,
   },
