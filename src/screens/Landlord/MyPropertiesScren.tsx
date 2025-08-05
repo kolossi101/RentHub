@@ -30,7 +30,7 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
 }) => {
   const { user } = userAuthentication();
   const [properties, setProperties] = useState<any[]>([]);
-
+  
   const fetchProperties = async () => {
     try {
       console.log('User object:', user);
