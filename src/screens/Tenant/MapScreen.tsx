@@ -1,30 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Text, Alert } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { Marker } from "react-native-maps";
 import * as Location from "expo-location";
 import { firebaseDB } from "../../config/FirebaseConfig";
 import { collection, getDocs } from "firebase/firestore";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-type Property = {
-  id: string;
-  title: string;
-  address: string;
-  latitude: number;
-  longitude: number;
-  description: string;
-  price: number;
-  location: string;
-  ownerId: string;
-};
-
 const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
-  const [properties, setProperties] = useState<Property[]>([]);
+  const [properties, setProperties] = useState<any[]>([]);
   const [region, setRegion] = useState<any>(null);
 
-  const geocodeAddress = async (
-    address: string
-  ): Promise<{ lat: number; lng: number } | null> => {
+  const geocodeAddress = async (address: string) => {
     try {
       const results = await Location.geocodeAsync(address);
       if (results.length > 0) {
@@ -43,10 +29,10 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
   const fetchProperties = async () => {
     try {
       const snapshot = await getDocs(collection(firebaseDB, "properties"));
-      const list: Property[] = [];
+      const list: any[] = [];
 
       for (const docSnap of snapshot.docs) {
-        const data = docSnap.data();
+        const data = docSnap.data() as any;
         if (data.location) {
           const geo = await geocodeAddress(data.location);
           if (geo) {
@@ -58,7 +44,7 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
               longitude: geo.lng,
               description: data.description || "No description provided",
               price: data.price || 0,
-              location: data.location, // original address
+              location: data.location,
               ownerId: data.ownerId || "Unknown",
             });
           }
@@ -104,7 +90,6 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
   return (
     <MapView
       style={styles.map}
-      provider={PROVIDER_GOOGLE}
       region={region}
       showsUserLocation
     >
@@ -118,9 +103,7 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
           title={property.title}
           description={property.address}
           onPress={() =>
-            navigation.navigate("PropertyDetailScreen", {
-              property,
-            })
+            navigation.navigate("PropertyDetailScreen", { property })
           }
         />
       ))}
