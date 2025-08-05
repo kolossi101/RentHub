@@ -6,25 +6,31 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
-  Image,
 } from "react-native";
 import { firebaseDB } from "../../config/FirebaseConfig";
 import { collection, getDocs } from "firebase/firestore";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
-  const [searchText, setSearchText] = useState<string>("");
+const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
+  navigation,
+}) => {
+  const [searchText, setSearchText] = useState("");
   const [allProperties, setAllProperties] = useState<any[]>([]);
   const [filteredProperties, setFilteredProperties] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchProperties = async () => {
       try {
-        const propertyDocs = await getDocs(collection(firebaseDB, "properties"));
-        const properties = propertyDocs.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+        const propertyDocs = await getDocs(
+          collection(firebaseDB, "properties")
+        );
+        const properties = propertyDocs.docs
+          .map((doc) => {
+            const data = doc.data() as any; 
+            return { id: doc.id, ...data };
+          })
+          .filter((p) => p.isActive);
+
         setAllProperties(properties);
         setFilteredProperties(properties);
       } catch (error) {
@@ -37,9 +43,10 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => 
 
   const handleSearch = (text: string) => {
     setSearchText(text);
-    const filtered = allProperties.filter((p) =>
-      p.title?.toLowerCase().includes(text.toLowerCase()) ||
-      p.location?.toLowerCase().includes(text.toLowerCase())
+    const filtered = allProperties.filter(
+      (p) =>
+        p.title?.toLowerCase().includes(text.toLowerCase()) ||
+        p.location?.toLowerCase().includes(text.toLowerCase())
     );
     setFilteredProperties(filtered);
   };
@@ -59,7 +66,6 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => 
 
   return (
     <View style={styles.container}>
-
       <TextInput
         style={styles.input}
         placeholder="Search by title or location"

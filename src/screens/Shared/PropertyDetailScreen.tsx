@@ -1,14 +1,26 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Alert, TouchableOpacity} from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Alert,
+  TouchableOpacity,
+} from "react-native";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { firebaseDB } from "../../config/FirebaseConfig";
 import { getAuth } from "firebase/auth";
 
 const PropertyDetailScreen = ({ route, navigation }: any) => {
   const { property } = route.params;
+
   const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
   const [loadingEmail, setLoadingEmail] = useState(true);
+  const [userRole, setUserRole] = useState<string | null>(null);
+  const [ownerID, setOwnerID] = useState<string | null>(null);
+  const [isShortlisted, setIsShortlisted] = useState(false);
 
+  // Fetch property owner email
   useEffect(() => {
     const fetchOwnerEmail = async () => {
       try {
@@ -32,24 +44,53 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
     fetchOwnerEmail();
   }, [property.ownerId]);
 
-  const [ownerID, setOwnerID] = useState<string | null>(null);
-  const [isShortlisted, setIsShortlisted] = useState(false);
-
+  // Fetch current user's role & shortlist status
   useEffect(() => {
     const auth = getAuth();
     const user = auth.currentUser;
-    if (user) {
-      setOwnerID(user.uid);
-      checkIfShortlisted(user.uid);
-    } else {
-      Alert.alert("Authentication Error", "Please log in to shortlist properties");
+
+    if (!user) {
+      Alert.alert(
+        "Authentication Error",
+        "Please log in to view property details"
+      );
+      return;
     }
+
+    setOwnerID(user.uid);
+
+    const fetchUserRoleAndCheckShortlist = async () => {
+      try {
+        const userDocRef = doc(firebaseDB, "Users", user.uid);
+        const userDocSnap = await getDoc(userDocRef);
+
+        if (userDocSnap.exists()) {
+          const userData = userDocSnap.data();
+          setUserRole(userData.role); // ⬅️ Get role from Firestore
+
+          if (userData.role === "tenant") {
+            checkIfShortlisted(user.uid);
+          }
+        } else {
+          setUserRole(null);
+        }
+      } catch (error) {
+        console.error("Error fetching user role:", error);
+      }
+    };
+
+    fetchUserRoleAndCheckShortlist();
   }, []);
 
-  // Check if this property is already shortlisted by the user
   const checkIfShortlisted = async (uid: string) => {
     try {
-      const docRef = doc(firebaseDB, "shortlist", uid, "properties", property.id);
+      const docRef = doc(
+        firebaseDB,
+        "shortlist",
+        uid,
+        "properties",
+        property.id
+      );
       const docSnap = await getDoc(docRef);
       setIsShortlisted(docSnap.exists());
     } catch (error) {
@@ -57,14 +98,23 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
     }
   };
 
-  // Add property to shortlist
   const handleShortlist = async () => {
     if (!ownerID) {
-      Alert.alert("Authentication Error", "Please log in to shortlist properties");
+      Alert.alert(
+        "Authentication Error",
+        "Please log in to shortlist properties"
+      );
       return;
     }
+
     try {
-      const docRef = doc(firebaseDB, "shortlist", ownerID, "properties", property.id);
+      const docRef = doc(
+        firebaseDB,
+        "shortlist",
+        ownerID,
+        "properties",
+        property.id
+      );
       await setDoc(docRef, {
         title: property.title,
         description: property.description,
@@ -85,6 +135,7 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.label}>Property Details</Text>
 
+      {/* Property Fields */}
       <View style={styles.detail_box}>
         <Text style={styles.heading}>Title:</Text>
         <Text style={styles.value}>{property.title}</Text>
@@ -114,22 +165,30 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
         )}
       </View>
 
-      <TouchableOpacity
-        style={[styles.button, isShortlisted ? styles.buttonDisabled : styles.buttonActive]}
-        onPress={handleShortlist}
-        disabled={isShortlisted}
-      >
-        <Text style={styles.buttonText}>
-          {isShortlisted ? "Shortlisted" : "Add to Shortlist"}
-        </Text>
-      </TouchableOpacity>
+      {/* 👇 Only show if user is a tenant */}
+      {userRole === "tenant" && (
+        <>
+          <TouchableOpacity
+            style={[
+              styles.button,
+              isShortlisted ? styles.buttonDisabled : styles.buttonActive,
+            ]}
+            onPress={handleShortlist}
+            disabled={isShortlisted}
+          >
+            <Text style={styles.buttonText}>
+              {isShortlisted ? "Shortlisted" : "Add to Shortlist"}
+            </Text>
+          </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.viewShortlistButton}
-        onPress={() => navigation.navigate("ShortlistScreen")}
-      >
-        <Text style={styles.viewShortlistText}>View My Shortlist</Text>
-      </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.viewShortlistButton}
+            onPress={() => navigation.navigate("ShortlistScreen")}
+          >
+            <Text style={styles.viewShortlistText}>View My Shortlist</Text>
+          </TouchableOpacity>
+        </>
+      )}
     </ScrollView>
   );
 };
