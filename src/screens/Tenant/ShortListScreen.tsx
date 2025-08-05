@@ -11,6 +11,7 @@ import { firebaseDB } from "../../config/FirebaseConfig";
 import { collection, getDocs, doc, deleteDoc } from "firebase/firestore";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { getAuth } from "firebase/auth";
+import { useFocusEffect } from "@react-navigation/native";
 
 const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
   const [ownerID, setOwnerID] = useState<string | null>(null);
@@ -26,11 +27,13 @@ const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) 
     }
   }, []);
 
-  useEffect(() => {
+ useFocusEffect(
+  React.useCallback(() => {
     if (ownerID) {
       fetchShortlistedProperties();
     }
-  }, [ownerID]);
+  }, [ownerID])
+);
 
   const fetchShortlistedProperties = async () => {
     try {

@@ -6,6 +6,7 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  Image,
 } from "react-native";
 import { firebaseDB } from "../../config/FirebaseConfig";
 import { collection, getDocs } from "firebase/firestore";
@@ -26,7 +27,7 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
         );
         const properties = propertyDocs.docs
           .map((doc) => {
-            const data = doc.data() as any; 
+            const data = doc.data() as any;
             return { id: doc.id, ...data };
           })
           .filter((p) => p.isActive);
@@ -58,6 +59,14 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
         navigation.navigate("PropertyDetailScreen", { property: item })
       }
     >
+      {item.imageUrl && (
+        <Image
+          source={{ uri: item.imageUrl }}
+          style={styles.image}
+          resizeMode="cover"
+        />
+      )}
+
       <Text style={styles.title}>{item.title}</Text>
       <Text>Price: ${item.price}</Text>
       <Text>Location: {item.location}</Text>
@@ -98,6 +107,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 12,
   },
+  image: {
+    width: "100%",
+    height: 150,
+    borderRadius: 6,
+    marginBottom: 10,
+  },
+
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
@@ -108,12 +124,6 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: "#cadcee9a",
     padding: 15,
-    borderRadius: 6,
-    marginBottom: 10,
-  },
-  image: {
-    width: "100%",
-    height: 150,
     borderRadius: 6,
     marginBottom: 10,
   },

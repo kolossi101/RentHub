@@ -6,16 +6,18 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  Image,
 } from 'react-native';
-import { firebaseDB } from '../../config/FirebaseConfig';
+import * as ImagePicker from 'expo-image-picker';
+import { firebaseDB, storage } from '../../config/FirebaseConfig';
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { userAuthentication } from '../../config/userAuthentication';
 
 const ListPropertyScreen = () => {
   const { user } = userAuthentication();
-  console.log(JSON.stringify(user));
-  // Instead, use a placeholder
-  const placeholderUserId = 'demo-user-123';
+  const [imageUri, setImageUri] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const [property, setProperty] = useState({
     title: '',
@@ -24,37 +26,64 @@ const ListPropertyScreen = () => {
     location: '',
   });
 
+  const pickImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images", "videos"],
+      allowsEditing: false,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setImageUri(result.assets[0].uri);
+    }
+  };
+
+  const uploadImageToStorage = async (uri: string): Promise<string> => {
+    const response = await fetch(uri);
+    const blob = await response.blob();
+    const filename = uri.substring(uri.lastIndexOf('/') + 1);
+    const imageRef = ref(storage, `property_images/${filename}`);
+    await uploadBytes(imageRef, blob);
+    return await getDownloadURL(imageRef);
+  };
+
   const handleListProperty = async () => {
-    if (
-      !property.title ||
-      !property.description ||
-      !property.price ||
-      !property.location
-    ) {
-      Alert.alert('Validation Error', 'Please fill out all fields.');
+    const { title, description, price, location } = property;
+
+    if (!title || !description || !price || !location || !imageUri) {
+      Alert.alert('Validation Error', 'Please fill all fields and upload an image.');
       return;
     }
 
     if (!user?.uid) {
-      Alert.alert('Error', 'User not authenticated. Please sign in again.');
+      Alert.alert('Error', 'User not authenticated.');
       return;
     }
 
-    console.log(`List property user id: ${user?.uid}`);
-
     try {
+      setUploading(true);
+      const imageUrl = await uploadImageToStorage(imageUri);
+
       await addDoc(collection(firebaseDB, 'properties'), {
-        ...property,
-        price: parseFloat(property.price),
-        ownerId: user?.uid,
+        title,
+        description,
+        price: parseFloat(price),
+        location,
+        imageUrl,
+        ownerId: user.uid,
         isActive: true,
         createdAt: Timestamp.now(),
       });
-      Alert.alert('Success', 'Property listed successfully!');
+
       setProperty({ title: '', description: '', price: '', location: '' });
+      setImageUri(null);
+      Alert.alert('Success', 'Property listed successfully!');
     } catch (error) {
-      console.error('Error listing property:', error);
-      Alert.alert('Error', 'Failed to list property. Please try again.');
+      console.error('Listing failed:', error);
+      Alert.alert('Error', 'Failed to list property.');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -88,8 +117,22 @@ const ListPropertyScreen = () => {
         onChangeText={(text) => setProperty({ ...property, location: text })}
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleListProperty}>
-        <Text style={styles.buttonText}>Submit Property</Text>
+      <TouchableOpacity style={styles.uploadButton} onPress={pickImage}>
+        <Text style={styles.buttonText}>Choose Property Image</Text>
+      </TouchableOpacity>
+
+      {imageUri && (
+        <Image source={{ uri: imageUri }} style={styles.imagePreview} />
+      )}
+
+      <TouchableOpacity
+        style={[styles.button, uploading && { backgroundColor: '#ccc' }]}
+        onPress={handleListProperty}
+        disabled={uploading}
+      >
+        <Text style={styles.buttonText}>
+          {uploading ? 'Uploading...' : 'Submit Property'}
+        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -120,10 +163,26 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 6,
     alignItems: 'center',
+    marginTop: 10,
+  },
+  uploadButton: {
+    backgroundColor: '#0984e3',
+    padding: 10,
+    borderRadius: 6,
+    alignItems: 'center',
+    marginBottom: 10,
   },
   buttonText: {
-    color: 'white',
-    fontSize: 18,
+    color: '#fff',
     fontWeight: '600',
+    fontSize: 16,
+  },
+  imagePreview: {
+    width: '100%',
+    height: 200,
+    borderRadius: 6,
+    marginVertical: 12,
+    borderWidth: 1,
+    borderColor: '#ccc',
   },
 });
