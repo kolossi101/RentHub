@@ -8,6 +8,7 @@ import {
   Switch,
   Alert,
   TouchableOpacity,
+  Image,
 } from "react-native";
 import {
   collection,
@@ -23,7 +24,6 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { userAuthentication } from "../../config/userAuthentication";
-//const placeholderUserId = 'demo-user-123';
 
 const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
@@ -89,8 +89,26 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
       }
       style={styles.card}
     >
-      <Text style={styles.title}>{item.title}</Text>
-      <Text style={styles.description}>{item.description}</Text>
+      {item.imageUrl && (
+        <Image
+          source={{ uri: item.imageUrl }}
+          style={styles.propertyImage}
+          resizeMode="cover"
+        />
+      )}
+
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>{item.title}</Text>
+        <TouchableOpacity
+          style={styles.editButton}
+          onPress={() =>
+            navigation.navigate("EditProperty", { propertyId: item.id })
+          }
+        >
+          <AntDesign name="edit" size={20} color="#0984e3" />
+        </TouchableOpacity>
+      </View>
+
       <Text style={styles.detail}>Price: ${item.price}</Text>
       <Text style={styles.detail}>Location: {item.location}</Text>
 
@@ -101,15 +119,6 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
           onValueChange={() => toggleIsActive(item.id, item.isActive)}
         />
       </View>
-
-      <TouchableOpacity
-        style={styles.editButton}
-        onPress={() =>
-          navigation.navigate("EditProperty", { propertyId: item.id })
-        }
-      >
-        <AntDesign name="edit" size={22} color="#0984e3" />
-      </TouchableOpacity>
     </TouchableOpacity>
   );
 
@@ -156,16 +165,33 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "700",
   },
+  propertyImage: {
+    width: "100%",
+    height: 180,
+    borderRadius: 6,
+    marginBottom: 10,
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "700",
+    flex: 1,
+    marginRight: 10,
+  },
+  editButton: {
+    padding: 4,
+  },
+
   card: {
     padding: 16,
     marginBottom: 12,
     backgroundColor: "#cadcee9a",
     borderRadius: 8,
     borderWidth: 1.5,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: "700",
   },
   addButton: {
     flexDirection: "row",
@@ -179,11 +205,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 
-  description: {
-    marginTop: 4,
-    fontSize: 14,
-    color: "#555",
-  },
   detail: {
     fontSize: 14,
     marginTop: 2,
@@ -193,11 +214,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-  },
-  editButton: {
-    position: "absolute",
-    top: 10,
-    right: 10,
-    padding: 6,
   },
 });

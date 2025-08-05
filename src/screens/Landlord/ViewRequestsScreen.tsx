@@ -17,7 +17,6 @@ import {
 } from "firebase/firestore";
 import { firebaseDB } from "../../config/FirebaseConfig";
 import { userAuthentication } from "../../config/userAuthentication";
-const dummyLandlordId = "demo-user-123";
 
 const ViewRequestsScreen = () => {
   const [requests, setRequests] = useState<any[]>([]);

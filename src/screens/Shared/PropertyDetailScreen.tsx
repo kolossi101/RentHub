@@ -6,6 +6,7 @@ import {
   ScrollView,
   Alert,
   TouchableOpacity,
+  Image,
 } from "react-native";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { firebaseDB } from "../../config/FirebaseConfig";
@@ -135,6 +136,15 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.label}>Property Details</Text>
 
+      {property.imageUrl ? (
+        <Image
+          source={{ uri: property.imageUrl }}
+          style={styles.propertyImage}
+          resizeMode="cover"
+        />
+      ) : (
+        <Text style={styles.noImage}>No image available</Text>
+      )}
       {/* Property Fields */}
       <View style={styles.detail_box}>
         <Text style={styles.heading}>Title:</Text>
@@ -165,7 +175,6 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
         )}
       </View>
 
-      {/* 👇 Only show if user is a tenant */}
       {userRole === "tenant" && (
         <>
           <TouchableOpacity
@@ -204,6 +213,18 @@ const styles = StyleSheet.create({
     color: "blue",
     marginBottom: 20,
   },
+  propertyImage: {
+    width: "100%",
+    height: 220,
+    borderRadius: 8,
+    marginBottom: 20,
+  },
+  noImage: {
+    fontSize: 16,
+    color: "#888",
+    marginBottom: 20,
+  },
+
   detail_box: {
     width: "100%",
     marginBottom: 10,

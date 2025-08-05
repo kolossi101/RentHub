@@ -3,7 +3,8 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 import SearchScreen from '../Shared/SearchScreen';
-import MapScreen from './MapScreen'; // placeholder
+import MapScreen from './MapScreen';
+import ShortlistScreen from './ShortListScreen'; // ✅ Import it
 
 const Tab = createBottomTabNavigator();
 
@@ -31,6 +32,15 @@ const TenantHomeScreen = () => {
         options={{
           tabBarIcon: ({ color, size }) => (
             <Icon name="map" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Shortlist"
+        component={ShortlistScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="favorite" size={size} color={color} />
           ),
         }}
       />
