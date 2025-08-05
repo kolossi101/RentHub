@@ -2,7 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
-import SearchScreen from './SearchScreen';
+import SearchScreen from '../Shared/SearchScreen';
 import MapScreen from './MapScreen'; // placeholder
 
 const Tab = createBottomTabNavigator();

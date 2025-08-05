@@ -3,6 +3,8 @@ import React from "react";
 import EditPropertyScreen from "../screens/Landlord/EditPropertyScreen";
 import HomeScreen from "../screens/Landlord/HomeScreen";
 import ListPropertyScreen from "../screens/Landlord/ListPropertyScreen";
+import SearchScreen from "../screens/Shared/SearchScreen";
+import PropertyDetailScreen from "../screens/Shared/PropertyDetailScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -23,6 +25,17 @@ const LandlordStack = () => {
         name="EditProperty"
         component={EditPropertyScreen}
         options={{ title: "Edit Property" }}
+      />
+      <Stack.Screen
+        name="SearchScreen"
+        component={SearchScreen}
+        options={{ title: "Search Properties" }}
+      />
+
+      <Stack.Screen
+        name="PropertyDetailScreen"
+        component={PropertyDetailScreen}
+        options={{ title: "Property Details" }}
       />
     </Stack.Navigator>
   );

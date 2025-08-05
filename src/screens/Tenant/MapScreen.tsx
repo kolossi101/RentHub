@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, ActivityIndicator, Alert } from "react-native";
+import { View, StyleSheet, Text, Alert } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import * as Location from "expo-location";
 import { firebaseDB } from "../../config/FirebaseConfig";
@@ -17,7 +17,6 @@ type Property = {
   location: string;
   ownerId: string;
 };
-
 
 const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -97,7 +96,7 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
   if (!region) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#10ac84" />
+        <Text style={styles.loadingText}>Loading map data...</Text>
       </View>
     );
   }
@@ -139,5 +138,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+  },
+  loadingText: {
+    fontSize: 18,
+    color: "#10ac84",
+    fontWeight: "bold",
   },
 });
