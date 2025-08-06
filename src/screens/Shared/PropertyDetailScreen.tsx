@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -7,195 +8,210 @@ import {
   Alert,
   TouchableOpacity,
   Image,
-} from "react-native";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { firebaseDB } from "../../config/FirebaseConfig";
-import { getAuth } from "firebase/auth";
+  ActivityIndicator,
+} from 'react-native';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { firebaseDB } from '../../config/FirebaseConfig';
+import { firebaseAuth } from '../../config/FirebaseConfig';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+
+interface UserData {
+  id: string;
+  email: string;
+  name: string;
+  role: 'landlord' | 'tenant';
+  phone?: string;
+}
 
 const PropertyDetailScreen = ({ route, navigation }: any) => {
   const { property } = route.params;
 
-  const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
-  const [loadingEmail, setLoadingEmail] = useState(true);
-  const [userRole, setUserRole] = useState<string | null>(null);
-  const [ownerID, setOwnerID] = useState<string | null>(null);
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const [ownerData, setOwnerData] = useState<UserData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [isShortlisted, setIsShortlisted] = useState(false);
+  const [hasActiveRequest, setHasActiveRequest] = useState(false);
 
-  // Fetch property owner email
-  useEffect(() => {
-    const fetchOwnerEmail = async () => {
-      try {
-        const userDocRef = doc(firebaseDB, "Users", property.ownerId);
-        const userDocSnap = await getDoc(userDocRef);
-
-        if (userDocSnap.exists()) {
-          const userData = userDocSnap.data();
-          setOwnerEmail(userData.email || "No email found");
-        } else {
-          setOwnerEmail("User not found");
-        }
-      } catch (error) {
-        console.error("Error fetching owner email:", error);
-        setOwnerEmail("Error loading email");
-      } finally {
-        setLoadingEmail(false);
-      }
-    };
-
-    fetchOwnerEmail();
-  }, [property.ownerId]);
-
-  // Fetch current user's role & shortlist status
-  useEffect(() => {
-    const auth = getAuth();
-    const user = auth.currentUser;
-
-    if (!user) {
-      Alert.alert(
-        "Authentication Error",
-        "Please log in to view property details"
-      );
-      return;
-    }
-
-    setOwnerID(user.uid);
-
-    const fetchUserRoleAndCheckShortlist = async () => {
-      try {
-        const userDocRef = doc(firebaseDB, "Users", user.uid);
-        const userDocSnap = await getDoc(userDocRef);
-
-        if (userDocSnap.exists()) {
-          const userData = userDocSnap.data();
-          setUserRole(userData.role); // ⬅️ Get role from Firestore
-
-          if (userData.role === "tenant") {
-            checkIfShortlisted(user.uid);
+  useFocusEffect(
+    useCallback(() => {
+      const fetchUserData = async () => {
+        setLoading(true);
+        try {
+          const uid = firebaseAuth.currentUser?.uid;
+          if (!uid) {
+            throw new Error('User UID is undefined');
           }
-        } else {
-          setUserRole(null);
+          const userSnap = await getDoc(doc(firebaseDB, 'Users', uid));
+          if (userSnap.exists()) {
+            const data = userSnap.data() as UserData;
+            setUserData(data);
+            if (data.role === 'tenant') {
+              checkIfShortlisted(uid);
+              checkIfRequested(uid);
+            }
+          } else {
+            console.log('No such document!');
+          }
+        } catch (error) {
+          console.error('Error fetching user data:', error);
+        } finally {
+          setLoading(false);
         }
-      } catch (error) {
-        console.error("Error fetching user role:", error);
-      }
-    };
+      };
 
-    fetchUserRoleAndCheckShortlist();
-  }, []);
+      const fetchOwnerData = async () => {
+        setLoading(true);
+        try {
+          const ownerDocRef = doc(firebaseDB, 'Users', property.ownerId);
+          const ownerSnap = await getDoc(ownerDocRef);
+          if (ownerSnap.exists()) {
+            const data = ownerSnap.data() as UserData;
+            setOwnerData({ ...data, id: property.ownerId });
+          }
+        } catch (error) {
+          console.error('Error fetching owner data:', error, property);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      fetchUserData();
+      fetchOwnerData();
+    }, [])
+  );
 
   const checkIfShortlisted = async (uid: string) => {
     try {
-      const docRef = doc(
-        firebaseDB,
-        "shortlist",
-        uid,
-        "properties",
-        property.id
-      );
-      const docSnap = await getDoc(docRef);
-      setIsShortlisted(docSnap.exists());
+      const docRef = doc(firebaseDB, 'shortlist', `${uid}_${property.id}`);
+      const snap = await getDoc(docRef);
+      setIsShortlisted(snap.exists());
     } catch (error) {
-      console.error("Error checking shortlist status:", error);
+      console.error('Error checking shortlist:', error);
+    }
+  };
+
+  const checkIfRequested = async (uid: string) => {
+    try {
+      const docRef = doc(firebaseDB, 'rentalRequests', `${uid}_${property.id}`);
+      const snap = await getDoc(docRef);
+      setHasActiveRequest(snap.exists());
+    } catch (error) {
+      console.error('Error checking request:', error);
     }
   };
 
   const handleShortlist = async () => {
-    if (!ownerID) {
-      Alert.alert(
-        "Authentication Error",
-        "Please log in to shortlist properties"
-      );
-      return;
-    }
-
     try {
-      const docRef = doc(
-        firebaseDB,
-        "shortlist",
-        ownerID,
-        "properties",
-        property.id
-      );
+      const uid = firebaseAuth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('User UID is undefined');
+      }
+      const docRef = doc(firebaseDB, 'shortlist', `${uid}_${property.id}`);
       await setDoc(docRef, {
-        title: property.title,
-        description: property.description,
-        price: property.price,
-        location: property.location,
-        ownerId: property.ownerId,
-        addedAt: new Date(),
+        uid,
+        propertyId: property.id,
+        timestamp: serverTimestamp(),
       });
       setIsShortlisted(true);
-      Alert.alert("Success", "Property added to your shortlist.");
+      Alert.alert('Success', 'Property added to your shortlist.');
     } catch (error) {
-      Alert.alert("Error", "Failed to add property to shortlist.");
-      console.error("Shortlist error:", error);
+      Alert.alert('Error', 'Failed to add property.');
     }
   };
 
+  const renderPropertyDetail = (label: string, value: string) => (
+    <View style={styles.detail_box}>
+      <Text style={styles.heading}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
+    </View>
+  );
+
+  const renderTenantActions = () => (
+    <View style={styles.actionsContainer}>
+      <TouchableOpacity
+        style={[
+          styles.actionButton,
+          styles.requestButton,
+          hasActiveRequest && styles.buttonDisabled,
+        ]}
+        onPress={() =>
+          navigation.navigate('RequestScreen', {
+            property,
+            userData,
+            ownerData,
+          })
+        }
+        disabled={hasActiveRequest}
+      >
+        <Icon
+          name={hasActiveRequest ? 'check-circle' : 'send'}
+          size={20}
+          color="#fff"
+          style={styles.buttonIcon}
+        />
+        <Text style={styles.buttonText}>
+          {hasActiveRequest ? 'Request Sent' : 'Send Request'}
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.actionButton,
+          isShortlisted ? styles.buttonDisabled : styles.buttonActive,
+        ]}
+        onPress={handleShortlist}
+        disabled={isShortlisted}
+      >
+        <Icon
+          name={isShortlisted ? 'check-circle' : 'favorite-border'}
+          size={20}
+          color="#fff"
+          style={styles.buttonIcon}
+        />
+        <Text style={styles.buttonText}>
+          {isShortlisted ? 'Shortlisted' : 'Add to Shortlist'}
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.viewShortlistButton}
+        onPress={() => navigation.navigate('ShortlistScreen')}
+      >
+        <Text style={styles.viewShortlistText}>View My Shortlist</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.label}>Property Details</Text>
-
-      {property.imageUrl ? (
-        <Image
-          source={{ uri: property.imageUrl }}
-          style={styles.propertyImage}
-          resizeMode="cover"
+      {loading ? (
+        <ActivityIndicator
+          size="large"
+          color="#1e90ff"
+          style={{ marginTop: 20 }}
         />
       ) : (
-        <Text style={styles.noImage}>No image available</Text>
-      )}
-      {/* Property Fields */}
-      <View style={styles.detail_box}>
-        <Text style={styles.heading}>Title:</Text>
-        <Text style={styles.value}>{property.title}</Text>
-      </View>
-
-      <View style={styles.detail_box}>
-        <Text style={styles.heading}>Description:</Text>
-        <Text style={styles.value}>{property.description}</Text>
-      </View>
-
-      <View style={styles.detail_box}>
-        <Text style={styles.heading}>Price:</Text>
-        <Text style={styles.value}>${property.price}</Text>
-      </View>
-
-      <View style={styles.detail_box}>
-        <Text style={styles.heading}>Location:</Text>
-        <Text style={styles.value}>{property.location}</Text>
-      </View>
-
-      <View style={styles.detail_box}>
-        <Text style={styles.heading}>Owner Email:</Text>
-        {loadingEmail ? (
-          <Text style={styles.value}>Loading...</Text>
-        ) : (
-          <Text style={styles.value}>{ownerEmail}</Text>
-        )}
-      </View>
-
-      {userRole === "tenant" && (
         <>
-          <TouchableOpacity
-            style={[
-              styles.button,
-              isShortlisted ? styles.buttonDisabled : styles.buttonActive,
-            ]}
-            onPress={handleShortlist}
-            disabled={isShortlisted}
-          >
-            <Text style={styles.buttonText}>
-              {isShortlisted ? "Shortlisted" : "Add to Shortlist"}
-            </Text>
-          </TouchableOpacity>
+          {property.imageUrl ? (
+            <Image
+              source={{ uri: property.imageUrl }}
+              style={styles.propertyImage}
+              resizeMode="cover"
+            />
+          ) : (
+            <Text style={styles.noImage}>No image available</Text>
+          )}
 
-          <TouchableOpacity
-            style={styles.viewShortlistButton}
-            onPress={() => navigation.navigate("ShortlistScreen")}
-          >
-            <Text style={styles.viewShortlistText}>View My Shortlist</Text>
-          </TouchableOpacity>
+          {renderPropertyDetail('Title', property.title)}
+          {renderPropertyDetail('Price', `$${property.price}`)}
+          {renderPropertyDetail('Location', property.location)}
+          {renderPropertyDetail(
+            'Owner Email',
+            ownerData?.email || 'Unavailable'
+          )}
+          {renderPropertyDetail('Description', property.description)}
+
+          {userData?.role === 'tenant' && renderTenantActions()}
         </>
       )}
     </ScrollView>
@@ -204,68 +220,106 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#fff",
+    backgroundColor: '#f9fafd',
     padding: 20,
-    alignItems: "center",
+    paddingBottom: 40,
+    alignItems: 'center',
   },
   label: {
-    fontSize: 28,
-    color: "blue",
-    marginBottom: 20,
+    fontSize: 26,
+    fontWeight: '600',
+    color: '#1e90ff',
+    marginBottom: 16,
+    alignSelf: 'flex-start',
   },
   propertyImage: {
-    width: "100%",
-    height: 220,
-    borderRadius: 8,
+    width: '100%',
+    height: 200,
+    borderRadius: 10,
     marginBottom: 20,
   },
   noImage: {
     fontSize: 16,
-    color: "#888",
+    color: '#888',
     marginBottom: 20,
+    fontStyle: 'italic',
   },
-
   detail_box: {
-    width: "100%",
-    marginBottom: 10,
-    backgroundColor: "#cadcee9a",
+    width: '100%',
+    marginBottom: 14,
+    backgroundColor: '#ffffff',
     padding: 15,
-    borderRadius: 6,
+    borderRadius: 8,
+    borderColor: '#e0e0e0',
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
   },
   heading: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#2f3542",
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#555',
   },
   value: {
     fontSize: 16,
-    color: "#57606f",
+    color: '#2d3436',
     marginTop: 4,
   },
   button: {
-    marginTop: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 25,
-    borderRadius: 6,
+    width: '100%',
+    paddingVertical: 14,
+    borderRadius: 8,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 16,
+    elevation: 2,
   },
   buttonActive: {
-    backgroundColor: "#1e90ff",
+    backgroundColor: '#1e90ff',
+  },
+  buttonIcon: {
+    marginRight: 6,
   },
   buttonDisabled: {
-    backgroundColor: "#7f8c8d",
+    backgroundColor: '#b2bec3',
+  },
+  requestButton: {
+    backgroundColor: '#2e86de',
   },
   buttonText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "bold",
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
   viewShortlistButton: {
-    marginTop: 15,
+    marginTop: 12,
+    alignSelf: 'center',
   },
   viewShortlistText: {
-    color: "#1e90ff",
-    fontSize: 16,
-    textDecorationLine: "underline",
+    color: '#1e90ff',
+    fontSize: 15,
+    textDecorationLine: 'underline',
+    fontWeight: '500',
+  },
+  actionsContainer: {
+    width: '100%',
+    marginTop: 10,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    marginTop: 16,
+    backgroundColor: '#1e90ff',
+    elevation: 2,
   },
 });
 

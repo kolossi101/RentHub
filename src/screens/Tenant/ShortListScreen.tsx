@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -6,69 +6,90 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-} from "react-native";
-import { firebaseDB } from "../../config/FirebaseConfig";
-import { collection, getDocs, doc, deleteDoc } from "firebase/firestore";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { getAuth } from "firebase/auth";
-import { useFocusEffect } from "@react-navigation/native";
+} from 'react-native';
+import { firebaseDB } from '../../config/FirebaseConfig';
+import {
+  collection,
+  getDocs,
+  doc,
+  deleteDoc,
+  query,
+  where,
+  getDoc,
+} from 'firebase/firestore';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { firebaseAuth } from '../../config/FirebaseConfig';
+import { useFocusEffect } from '@react-navigation/native';
 
-const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
-  const [ownerID, setOwnerID] = useState<string | null>(null);
+const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({
+  navigation,
+}) => {
+  const [UID, setUID] = useState<string | null>(null);
   const [shortlistedProperties, setShortlistedProperties] = useState<any[]>([]);
 
-  useEffect(() => {
-    const auth = getAuth();
-    const user = auth.currentUser;
-    if (user) {
-      setOwnerID(user.uid);
-    } else {
-      Alert.alert("Authentication Error", "User not logged in");
-    }
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      const getUID = firebaseAuth.currentUser?.uid;
 
- useFocusEffect(
-  React.useCallback(() => {
-    if (ownerID) {
-      fetchShortlistedProperties();
-    }
-  }, [ownerID])
-);
+      if (getUID) {
+        setUID(getUID);
+        getShortlistedProperties();
+      }
+    }, [UID])
+  );
 
-  const fetchShortlistedProperties = async () => {
+  const getShortlistedProperties = async () => {
     try {
-      const propertiesCol = collection(firebaseDB, "shortlist", ownerID!, "properties");
-      const propertySnapshots = await getDocs(propertiesCol);
+      const shortlistRef = collection(firebaseDB, 'shortlist');
+      const q = query(shortlistRef, where('uid', '==', UID));
+      const snapshot = await getDocs(q);
 
-      const propertiesList = propertySnapshots.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
+      const propertyIds = snapshot.docs.map((doc) => doc.data().propertyId);
+
+      if (propertyIds.length === 0) {
+        setShortlistedProperties([]);
+        return;
+      }
+
+      const propertyFetches = propertyIds.map(async (id) => {
+        const propertyDoc = await getDoc(doc(firebaseDB, 'properties', id));
+        if (propertyDoc.exists()) {
+          return { id: propertyDoc.id, ...propertyDoc.data() };
+        }
+        return null;
+      });
+
+      const propertiesList = await Promise.all(propertyFetches);
 
       setShortlistedProperties(propertiesList);
     } catch (error) {
-      Alert.alert("Error", "Failed to load shortlisted properties");
-      console.error("Fetch shortlist error:", error);
+      Alert.alert('Error', 'Failed to load shortlisted properties');
+      console.error('Fetch shortlist error:', error);
     }
   };
 
   const handleRemove = async (propertyId: string) => {
     try {
-      await deleteDoc(doc(firebaseDB, "shortlist", ownerID!, "properties", propertyId));
+      const docId = `${UID}_${propertyId}`;
+      await deleteDoc(doc(firebaseDB, 'shortlist', docId));
+
       setShortlistedProperties((prev) =>
         prev.filter((property) => property.id !== propertyId)
       );
-      Alert.alert("Removed", "Property removed from your shortlist");
+
+      Alert.alert('Removed', 'Property removed from your shortlist');
     } catch (error) {
-      Alert.alert("Error", "Failed to remove property");
-      console.error("Remove shortlist error:", error);
+      Alert.alert('Error', 'Failed to remove property');
+      console.error('Remove shortlist error:', error);
     }
   };
 
-  const renderItem = ({ item }: { item: any }) => (
+  const ShortlistItem = ({ item }: { item: any }) => (
     <TouchableOpacity
       style={styles.card}
-      onPress={() => navigation.navigate("PropertyDetailScreen", { property: item })}
+      onPress={() =>
+        navigation.navigate('PropertyDetailScreen', { property: item })
+      }
     >
       <Text style={styles.title}>{item.title}</Text>
       <Text>Price: {item.price}</Text>
@@ -83,10 +104,12 @@ const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) 
     </TouchableOpacity>
   );
 
-  if (!ownerID) {
+  if (!UID) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.emptyText}>Please log in to view your shortlist.</Text>
+        <Text style={styles.emptyText}>
+          Please log in to view your shortlist.
+        </Text>
       </View>
     );
   }
@@ -104,7 +127,7 @@ const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) 
       contentContainerStyle={styles.container}
       data={shortlistedProperties}
       keyExtractor={(item) => item.id}
-      renderItem={renderItem}
+      renderItem={ShortlistItem}
     />
   );
 };
@@ -114,37 +137,37 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   card: {
-    backgroundColor: "#cadcee9a",
+    backgroundColor: '#cadcee9a',
     padding: 15,
     borderRadius: 6,
     marginBottom: 12,
   },
   title: {
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: '600',
     marginBottom: 6,
   },
   removeButton: {
     marginTop: 10,
-    backgroundColor: "#ff4757",
+    backgroundColor: '#ff4757',
     paddingVertical: 6,
     borderRadius: 4,
-    alignSelf: "flex-start",
+    alignSelf: 'flex-start',
     paddingHorizontal: 10,
   },
   removeButtonText: {
-    color: "#fff",
-    fontWeight: "bold",
+    color: '#fff',
+    fontWeight: 'bold',
   },
   centered: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     padding: 20,
   },
   emptyText: {
     fontSize: 16,
-    color: "#888",
+    color: '#888',
   },
 });
 

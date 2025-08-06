@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,15 +7,17 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
-} from "react-native";
-import { firebaseDB } from "../../config/FirebaseConfig";
-import { collection, getDocs } from "firebase/firestore";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+} from 'react-native';
+import { firebaseDB } from '../../config/FirebaseConfig';
+import { collection, getDocs } from 'firebase/firestore';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+
 
 const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
 }) => {
-  const [searchText, setSearchText] = useState("");
+  
+  const [searchText, setSearchText] = useState('');
   const [allProperties, setAllProperties] = useState<any[]>([]);
   const [filteredProperties, setFilteredProperties] = useState<any[]>([]);
 
@@ -23,7 +25,7 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
     const fetchProperties = async () => {
       try {
         const propertyDocs = await getDocs(
-          collection(firebaseDB, "properties")
+          collection(firebaseDB, 'properties')
         );
         const properties = propertyDocs.docs
           .map((doc) => {
@@ -35,7 +37,7 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
         setAllProperties(properties);
         setFilteredProperties(properties);
       } catch (error) {
-        console.error("Failed to fetch properties:", error);
+        console.error('Failed to fetch properties:', error);
       }
     };
 
@@ -56,7 +58,7 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
     <TouchableOpacity
       style={styles.card}
       onPress={() =>
-        navigation.navigate("PropertyDetailScreen", { property: item })
+        navigation.navigate('PropertyDetailScreen', { property: item})
       }
     >
       {item.imageUrl && (
@@ -100,15 +102,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: "#fff",
+    backgroundColor: '#fff',
   },
   heading: {
     fontSize: 22,
-    fontWeight: "bold",
+    fontWeight: 'bold',
     marginBottom: 12,
   },
   image: {
-    width: "100%",
+    width: '100%',
     height: 150,
     borderRadius: 6,
     marginBottom: 10,
@@ -116,25 +118,25 @@ const styles = StyleSheet.create({
 
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: '#ccc',
     borderRadius: 6,
     padding: 10,
     marginBottom: 16,
   },
   card: {
-    backgroundColor: "#cadcee9a",
+    backgroundColor: '#cadcee9a',
     padding: 15,
     borderRadius: 6,
     marginBottom: 10,
   },
   title: {
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: '600',
     marginBottom: 4,
   },
   no_result: {
-    textAlign: "center",
+    textAlign: 'center',
     marginTop: 40,
-    color: "#888",
+    color: '#888',
   },
 });

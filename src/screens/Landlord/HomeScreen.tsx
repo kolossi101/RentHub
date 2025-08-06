@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Icon from "react-native-vector-icons/MaterialIcons";
-import MyPropertiesScreen from "./MyPropertiesScren";
+import MyPropertiesScreen from "./MyPropertiesScreen";
 import ViewRequestsScreen from "./ViewRequestsScreen";
 
 const Tab = createBottomTabNavigator();

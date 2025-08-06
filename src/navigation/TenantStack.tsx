@@ -1,9 +1,11 @@
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import React from "react";
-import PropertyDetailScreen from "../screens/Shared/PropertyDetailScreen";
-import TenantHomeScreen from "../screens/Tenant/TenantHomeScreen";
-import ShortlistScreen from "../screens/Tenant/ShortListScreen";
-import SearchScreen from "../screens/Shared/SearchScreen";
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import React from 'react';
+import PropertyDetailScreen from '../screens/Shared/PropertyDetailScreen';
+import TenantHomeScreen from '../screens/Tenant/TenantHomeScreen';
+import ShortlistScreen from '../screens/Tenant/ShortListScreen';
+import SearchScreen from '../screens/Shared/SearchScreen';
+import RequestScreen from '../screens/Tenant/RequestScreen';
+
 const Stack = createNativeStackNavigator();
 
 const TenantStack = () => {
@@ -12,24 +14,29 @@ const TenantStack = () => {
       <Stack.Screen
         name="TenantHome"
         component={TenantHomeScreen}
-        options={{ title: "Tenant Dashboard" }}
+        options={{ headerShown: false }}
       />
 
       <Stack.Screen
         name="PropertyDetailScreen"
         component={PropertyDetailScreen}
-        options={{ title: "Property Details" }}
+        options={{ title: 'Property Details' }}
       />
       <Stack.Screen
         name="ShortlistScreen"
         component={ShortlistScreen}
-        options={{ title: "Shortlisted Properties" }}
+        options={{ title: 'Shortlisted Properties' }}
       />
 
       <Stack.Screen
         name="SearchScreen"
         component={SearchScreen}
-        options={{ title: "Search Properties" }}
+        options={{ title: 'Search Properties' }}
+      />
+      <Stack.Screen
+        name="RequestScreen"
+        component={RequestScreen}
+        options={{ title: 'Send Request' }}
       />
     </Stack.Navigator>
   );
