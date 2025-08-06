@@ -7,12 +7,12 @@ import { getStorage } from 'firebase/storage';
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: Constants.expoConfig.extra.API_KEY,
-  authDomain: Constants.expoConfig.extra.AUTH_DOMAIN,
-  projectId: Constants.expoConfig.extra.PROJECT_ID,
-  storageBucket: Constants.expoConfig.extra.STORAGE_BUCKET,
-  messagingSenderId: Constants.expoConfig.extra.MESSAGING_SENDER_ID,
-  appId: Constants.expoConfig.extra.APP_ID,
+  apiKey: "AIzaSyCUDIqtKZjkENOdYa2sunHCLRWr5j5ueeg",
+  authDomain: "btp610-ba5f8.firebaseapp.com",
+  projectId: "btp610-ba5f8",
+  storageBucket: "btp610-ba5f8.firebasestorage.app",
+  messagingSenderId: "122312021791",
+  appId: "1:122312021791:web:081425836f9bf00974c22a"
 };
 
 export const app = initializeApp(firebaseConfig);
