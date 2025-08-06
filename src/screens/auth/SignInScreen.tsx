@@ -1,9 +1,8 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
 import React, { useState } from "react";
 import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { firebaseAuth, firebaseDB } from "../../config/FirebaseConfig";
+import { firebaseAuth } from "../../config/FirebaseConfig";
 import styles from "../../styles/AppStyles";
 
 const SignInScreen: React.FC<NativeStackScreenProps<any>> = ({

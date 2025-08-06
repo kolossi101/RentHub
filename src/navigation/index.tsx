@@ -2,15 +2,14 @@ import { doc, getDoc } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
 import { firebaseDB } from "../config/FirebaseConfig";
 import { userAuthentication } from "../config/userAuthentication";
-import HomeStack from "./HomeStack";
 import LandlordStack from "./LandlordStack";
 import TenantStack from "./TenantStack";
 import WelcomeStack from "./WelcomeStack";
-import { ActivityIndicator, View } from "react-native";
+import { View, Text } from "react-native";
 
 const LoadingScreen = () => (
   <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-    <ActivityIndicator size="large" color="#10ac84" />
+    <Text >Loading page...</Text>
   </View>
 );
 

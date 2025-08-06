@@ -4,7 +4,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 
 import SearchScreen from '../Shared/SearchScreen';
 import MapScreen from './MapScreen';
-import ShortlistScreen from './ShortListScreen'; // ✅ Import it
+import ShortlistScreen from './ShortListScreen';
 
 const Tab = createBottomTabNavigator();
 

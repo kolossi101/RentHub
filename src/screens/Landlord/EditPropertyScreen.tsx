@@ -73,30 +73,25 @@ const EditPropertyScreen = ({ route, navigation }: any) => {
     const response = await fetch(uri);
     const blob = await response.blob();
     const filename = uri.substring(uri.lastIndexOf("/") + 1);
-    const storageRef = ref(storage, `property_images/${propertyId}_${filename}`);
-    const uploadTask = uploadBytesResumable(storageRef, blob);
+    const storageRef = ref(
+      storage,
+      `property_images/${propertyId}_${filename}`
+    );
 
-    return new Promise((resolve, reject) => {
-      uploadTask.on(
-        "state_changed",
-        null,
-        (error) => reject(error),
-        async () => {
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          resolve(downloadURL);
-        }
-      );
-    });
+    await uploadBytesResumable(storageRef, blob);
+
+    const downloadURL = await getDownloadURL(storageRef);
+    return downloadURL;
   };
 
   const deleteOldImage = async () => {
     if (!property.imageUrl) return;
-    const path = property.imageUrl.split("%2F")[1].split("?")[0]; // extract filename
+    const path = property.imageUrl.split("%2F")[1].split("?")[0];
     const imageRef = ref(storage, `property_images/${path}`);
     try {
       await deleteObject(imageRef);
     } catch (error) {
-      console.warn("Old image not deleted:", error); // log but continue
+      console.warn("Old image not deleted:", error);
     }
   };
 

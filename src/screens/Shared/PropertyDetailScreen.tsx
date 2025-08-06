@@ -21,7 +21,6 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
   const [ownerID, setOwnerID] = useState<string | null>(null);
   const [isShortlisted, setIsShortlisted] = useState(false);
 
-  // Fetch property owner email
   useEffect(() => {
     const fetchOwnerEmail = async () => {
       try {
@@ -45,7 +44,6 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
     fetchOwnerEmail();
   }, [property.ownerId]);
 
-  // Fetch current user's role & shortlist status
   useEffect(() => {
     const auth = getAuth();
     const user = auth.currentUser;

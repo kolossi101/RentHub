@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import MyPropertiesScreen from "./MyPropertiesScren";
@@ -15,7 +10,6 @@ const Tab = createBottomTabNavigator();
 const HomeScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
-      {/* Search Section Above Tabs */}
       <TouchableOpacity
         style={styles.searchButton}
         onPress={() => navigation.navigate("SearchScreen")}
@@ -24,7 +18,6 @@ const HomeScreen = ({ navigation }: any) => {
         <Text style={styles.searchText}>Search Properties</Text>
       </TouchableOpacity>
 
-      {/* Tabs */}
       <View style={styles.tabsContainer}>
         <Tab.Navigator screenOptions={{ headerShown: false }}>
           <Tab.Screen
@@ -37,6 +30,7 @@ const HomeScreen = ({ navigation }: any) => {
               ),
             }}
           />
+
           <Tab.Screen
             name="RequestsTab"
             component={ViewRequestsScreen}
