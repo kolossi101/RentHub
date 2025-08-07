@@ -112,11 +112,9 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
         {item.bedrooms && item.bathrooms && (
           <View style={styles.featuresContainer}>
             <View style={styles.feature}>
-              <Text style={styles.featureIcon}>🛏️</Text>
               <Text style={styles.featureText}>{item.bedrooms} bed</Text>
             </View>
             <View style={styles.feature}>
-              <Text style={styles.featureIcon}>🚿</Text>
               <Text style={styles.featureText}>{item.bathrooms} bath</Text>
             </View>
           </View>
@@ -140,15 +138,6 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
     </View>
   );
 
-  const renderHeader = () => (
-    <View style={styles.headerContainer}>
-      <Text style={styles.headerTitle}>Find Your Dream Home</Text>
-      <Text style={styles.headerSubtitle}>
-        {filteredProperties.length} properties available
-      </Text>
-    </View>
-  );
-
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
@@ -162,9 +151,10 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
 
-      {renderHeader()}
-
       <View style={styles.searchContainer}>
+        <Text style={styles.numberAvailable}>
+          {filteredProperties.length} properties available
+        </Text>
         <View style={styles.searchInputContainer}>
           <Icon name="search" size={25} color="#1F2937" />
           <TextInput
@@ -217,29 +207,16 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontFamily: 'Nunito_500Medium',
   },
-  headerContainer: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 16,
-    backgroundColor: '#EAF4F4',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontFamily: 'Nunito_700Bold',
-    color: '#0D1F2D',
-    marginBottom: 4,
-  },
-  headerSubtitle: {
+  numberAvailable: {
     fontSize: 16,
     color: '#1F2937',
     fontFamily: 'Nunito_500Medium',
+    marginBottom: 5,
+    padding: 5,
   },
   searchContainer: {
     paddingHorizontal: 20,
     paddingVertical: 20,
-    borderTopWidth: 1,
   },
   searchInputContainer: {
     flexDirection: 'row',
@@ -272,6 +249,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
     borderWidth: 1,
+    borderColor: '#A4C3B2',
   },
   imageContainer: {
     position: 'relative',

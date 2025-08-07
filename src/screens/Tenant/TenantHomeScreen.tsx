@@ -5,16 +5,50 @@ import SearchScreen from '../Shared/SearchScreen';
 import MapScreen from './MapScreen';
 import ShortlistScreen from './ShortListScreen';
 import MyRequestsScreen from './MyRequestsScreen';
+import { TouchableOpacity, Text } from 'react-native';
+import { signOut } from 'firebase/auth';
+import { firebaseAuth } from '../../config/FirebaseConfig';
 
 const Tab = createBottomTabNavigator();
 
 const TenantHomeScreen = () => {
+  const handleSignOut = async () => {
+    try {
+      await signOut(firebaseAuth);
+    } catch (error) {
+      console.error('Sign-out error:', error);
+    }
+  };
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: true,
         tabBarActiveTintColor: '#0D1B2A',
         tabBarInactiveTintColor: '#E0E1DD',
+        headerStyle: {
+          backgroundColor: '#EAF4F4',
+        },
+        headerRight: () => (
+          <TouchableOpacity
+            onPress={handleSignOut}
+            style={{ flexDirection: 'row', padding: 15 }}
+          >
+            <Text
+              style={{
+                fontFamily: 'Nunito_600SemiBold',
+                fontSize: 14,
+                paddingRight: 8,
+              }}
+            >
+              Logout
+            </Text>
+            <Icon name="logout" size={25} color="black" />
+          </TouchableOpacity>
+        ),
+        headerTintColor: 'black',
+        headerTitleStyle: {
+          fontFamily: 'Nunito_700Bold',
+        },
       }}
     >
       <Tab.Screen
@@ -24,7 +58,6 @@ const TenantHomeScreen = () => {
           tabBarIcon: ({ color, size }) => (
             <Icon name="search" size={size} color={color} />
           ),
-          headerShown: false,
         }}
       />
       <Tab.Screen

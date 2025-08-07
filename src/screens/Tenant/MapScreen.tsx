@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { View, StyleSheet, Text, Alert } from "react-native";
-import MapView, { Marker } from "react-native-maps";
-import * as Location from "expo-location";
-import { firebaseDB } from "../../config/FirebaseConfig";
-import { collection, getDocs } from "firebase/firestore";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet, Text, Alert } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
+import * as Location from 'expo-location';
+import { firebaseDB } from '../../config/FirebaseConfig';
+import { collection, getDocs } from 'firebase/firestore';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
   const [properties, setProperties] = useState<any[]>([]);
@@ -21,14 +21,14 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
       }
       return null;
     } catch (error) {
-      console.error("Geocoding failed:", error);
+      console.error('Geocoding failed:', error);
       return null;
     }
   };
 
   const fetchProperties = async () => {
     try {
-      const snapshot = await getDocs(collection(firebaseDB, "properties"));
+      const snapshot = await getDocs(collection(firebaseDB, 'properties'));
       const list: any[] = [];
 
       for (const docSnap of snapshot.docs) {
@@ -38,14 +38,14 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
           if (geo) {
             list.push({
               id: docSnap.id,
-              title: data.title || "Untitled Property",
+              title: data.title || 'Untitled Property',
               address: data.location,
               latitude: geo.lat,
               longitude: geo.lng,
-              description: data.description || "No description provided",
+              description: data.description || 'No description provided',
               price: data.price || 0,
               location: data.location,
-              ownerId: data.ownerId || "Unknown",
+              ownerId: data.ownerId || 'Unknown',
             });
           }
         }
@@ -53,15 +53,15 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
 
       setProperties(list);
     } catch (error) {
-      console.error("Error fetching properties:", error);
-      Alert.alert("Error", "Could not load properties.");
+      console.error('Error fetching properties:', error);
+      Alert.alert('Error', 'Could not load properties.');
     }
   };
 
   const getUserLocation = async () => {
     const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert("Permission denied", "Location permission is required.");
+    if (status !== 'granted') {
+      Alert.alert('Permission denied', 'Location permission is required.');
       return;
     }
 
@@ -88,11 +88,7 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
   }
 
   return (
-    <MapView
-      style={styles.map}
-      region={region}
-      showsUserLocation
-    >
+    <MapView style={styles.map} region={region} showsUserLocation>
       {properties.map((property) => (
         <Marker
           key={property.id}
@@ -103,7 +99,7 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
           title={property.title}
           description={property.address}
           onPress={() =>
-            navigation.navigate("PropertyDetailScreen", { property })
+            navigation.navigate('PropertyDetailScreen', { property })
           }
         />
       ))}
@@ -119,12 +115,12 @@ const styles = StyleSheet.create({
   },
   loading: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   loadingText: {
     fontSize: 18,
-    color: "#10ac84",
-    fontWeight: "bold",
+    color: '#10ac84',
+    fontWeight: 'bold',
   },
 });

@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
+  StatusBar,
 } from 'react-native';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { firebaseDB } from '../../config/FirebaseConfig';
@@ -123,19 +124,88 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
     }
   };
 
-  const renderPropertyDetail = (label: string, value: string) => (
-    <View style={styles.detail_box}>
-      <Text style={styles.heading}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
+  const renderPropertyImage = () => (
+    <View style={styles.imageContainer}>
+      {property.imageUrl ? (
+        <Image
+          source={{ uri: property.imageUrl }}
+          style={styles.propertyImage}
+          resizeMode="cover"
+        />
+      ) : (
+        <View style={styles.placeholderImage}>
+          <Icon name="home" size={48} color="#9CA3AF" />
+          <Text style={styles.placeholderText}>No Image Available</Text>
+        </View>
+      )}
+      <View style={styles.imageOverlay} />
+      <View style={styles.priceTag}>
+        <Text style={styles.priceText}>${property.price}</Text>
+      </View>
+    </View>
+  );
+
+  const renderPropertyInfo = () => (
+    <View style={styles.propertyInfoContainer}>
+      <Text style={styles.propertyTitle}>{property.title}</Text>
+
+      <View style={styles.locationContainer}>
+        <Icon name="place" size={20} color="#A4303F" />
+        <Text style={styles.locationText}>{property.location}</Text>
+      </View>
+
+      {property.bedrooms && property.bathrooms && (
+        <View style={styles.featuresContainer}>
+          <View style={styles.feature}>
+            <Text style={styles.featureText}>{property.bedrooms} bedrooms</Text>
+          </View>
+          <View style={styles.feature}>
+            <Text style={styles.featureText}>
+              {property.bathrooms} bathrooms
+            </Text>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+
+  const renderDetailCard = (icon: string, label: string, value: string) => (
+    <View style={styles.detailCard}>
+      <View style={styles.detailHeader}>
+        <Icon name={icon} size={20} color="#A4303F" />
+        <Text style={styles.detailLabel}>{label}</Text>
+      </View>
+      <Text style={styles.detailValue}>{value}</Text>
+    </View>
+  );
+
+  const renderPropertyDetails = () => (
+    <View style={styles.detailsContainer}>
+      <Text style={styles.sectionTitle}>Property Information</Text>
+
+      {renderDetailCard('description', 'Description', property.description)}
+      {renderDetailCard(
+        'email',
+        'Owner Email',
+        ownerData?.email || 'Unavailable'
+      )}
+      {ownerData?.phone &&
+        renderDetailCard('phone', 'Owner Phone', ownerData.phone)}
+      {property.area &&
+        renderDetailCard('square-foot', 'Area', `${property.area} sq ft`)}
+      {property.type &&
+        renderDetailCard('home', 'Property Type', property.type)}
     </View>
   );
 
   const renderTenantActions = () => (
     <View style={styles.actionsContainer}>
+      <Text style={styles.sectionTitle}>Actions</Text>
+
       <TouchableOpacity
         style={[
           styles.actionButton,
-          styles.requestButton,
+          styles.primaryButton,
           hasActiveRequest && styles.buttonDisabled,
         ]}
         onPress={() =>
@@ -146,11 +216,12 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
           })
         }
         disabled={hasActiveRequest}
+        activeOpacity={0.95}
       >
         <Icon
           name={hasActiveRequest ? 'check-circle' : 'send'}
           size={20}
-          color="#fff"
+          color="#FFFFFF"
           style={styles.buttonIcon}
         />
         <Text style={styles.buttonText}>
@@ -161,169 +232,279 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
       <TouchableOpacity
         style={[
           styles.actionButton,
-          isShortlisted ? styles.buttonDisabled : styles.buttonActive,
+          styles.secondaryButton,
+          isShortlisted && styles.buttonDisabled,
         ]}
         onPress={handleShortlist}
         disabled={isShortlisted}
+        activeOpacity={0.95}
       >
         <Icon
-          name={isShortlisted ? 'check-circle' : 'favorite-border'}
+          name={isShortlisted ? 'favorite' : 'favorite-border'}
           size={20}
-          color="#fff"
+          color={isShortlisted ? '#9CA3AF' : '#A4303F'}
           style={styles.buttonIcon}
         />
-        <Text style={styles.buttonText}>
+        <Text style={[styles.buttonText, styles.secondaryButtonText]}>
           {isShortlisted ? 'Shortlisted' : 'Add to Shortlist'}
         </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.viewShortlistButton}
+        style={styles.linkButton}
         onPress={() => navigation.navigate('ShortlistScreen')}
       >
-        <Text style={styles.viewShortlistText}>View My Shortlist</Text>
+        <Text style={styles.linkButtonText}>View My Shortlist</Text>
+        <Icon name="arrow-forward" size={16} color="#A4303F" />
       </TouchableOpacity>
     </View>
   );
 
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFBFC" />
+        <ActivityIndicator size="large" color="#A4303F" />
+        <Text style={styles.loadingText}>Loading property details...</Text>
+      </View>
+    );
+  }
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      {loading ? (
-        <ActivityIndicator
-          size="large"
-          color="#1e90ff"
-          style={{ marginTop: 20 }}
-        />
-      ) : (
-        <>
-          {property.imageUrl ? (
-            <Image
-              source={{ uri: property.imageUrl }}
-              style={styles.propertyImage}
-              resizeMode="cover"
-            />
-          ) : (
-            <Text style={styles.noImage}>No image available</Text>
-          )}
+    <View style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFBFC" />
 
-          {renderPropertyDetail('Title', property.title)}
-          {renderPropertyDetail('Price', `$${property.price}`)}
-          {renderPropertyDetail('Location', property.location)}
-          {renderPropertyDetail(
-            'Owner Email',
-            ownerData?.email || 'Unavailable'
-          )}
-          {renderPropertyDetail('Description', property.description)}
-
-          {userData?.role === 'tenant' && renderTenantActions()}
-        </>
-      )}
-    </ScrollView>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {renderPropertyImage()}
+        {renderPropertyInfo()}
+        {renderPropertyDetails()}
+        {userData?.role === 'tenant' && renderTenantActions()}
+      </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#f9fafd',
-    padding: 20,
-    paddingBottom: 40,
-    alignItems: 'center',
+    flex: 1,
+    backgroundColor: '#FFFBFC',
   },
-  label: {
-    fontSize: 26,
-    fontWeight: '600',
-    color: '#1e90ff',
-    marginBottom: 16,
-    alignSelf: 'flex-start',
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFFBFC',
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: '#6B7280',
+    fontFamily: 'Nunito_500Medium',
+  },
+  headerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 16,
+    backgroundColor: '#EAF4F4',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
+  },
+  backButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontFamily: 'Nunito_700Bold',
+    color: '#0D1F2D',
+  },
+  headerSpacer: {
+    width: 40,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: 40,
+  },
+  imageContainer: {
+    position: 'relative',
+    height: 280,
+    margin: 20,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   propertyImage: {
     width: '100%',
-    height: 200,
-    borderRadius: 10,
-    marginBottom: 20,
+    height: '100%',
   },
-  noImage: {
-    fontSize: 16,
-    color: '#888',
-    marginBottom: 20,
-    fontStyle: 'italic',
-  },
-  detail_box: {
+  placeholderImage: {
     width: '100%',
-    marginBottom: 14,
-    backgroundColor: '#ffffff',
-    padding: 15,
-    borderRadius: 8,
-    borderColor: '#e0e0e0',
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  heading: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#555',
-  },
-  value: {
-    fontSize: 16,
-    color: '#2d3436',
-    marginTop: 4,
-  },
-  button: {
-    width: '100%',
-    paddingVertical: 14,
-    borderRadius: 8,
-    flexDirection: 'row',
+    height: '100%',
+    backgroundColor: '#E5E7EB',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
-    marginTop: 16,
-    elevation: 2,
   },
-  buttonActive: {
-    backgroundColor: '#1e90ff',
+  placeholderText: {
+    color: '#9CA3AF',
+    fontSize: 16,
+    fontFamily: 'Nunito_500Medium',
+    marginTop: 8,
   },
-  buttonIcon: {
+  imageOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+  },
+  priceTag: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    backgroundColor: '#A4C3B2',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 12,
+  },
+  priceText: {
+    fontSize: 18,
+    fontFamily: 'Nunito_700Bold',
+    color: '#0D1F2D',
+  },
+  propertyInfoContainer: {
+    paddingHorizontal: 20,
+    marginBottom: 24,
+  },
+  propertyTitle: {
+    fontSize: 28,
+    fontFamily: 'Nunito_700Bold',
+    color: '#1F2937',
+    marginBottom: 12,
+    lineHeight: 34,
+  },
+  locationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  locationText: {
+    fontSize: 18,
+    color: '#1F2937',
+    fontFamily: 'Nunito_500Medium',
+    marginLeft: 8,
+    flex: 1,
+  },
+  featuresContainer: {
+    flexDirection: 'row',
+    gap: 24,
+  },
+  feature: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  featureIcon: {
+    fontSize: 16,
     marginRight: 6,
   },
-  buttonDisabled: {
-    backgroundColor: '#b2bec3',
-  },
-  requestButton: {
-    backgroundColor: '#2e86de',
-  },
-  buttonText: {
-    color: '#fff',
+  featureText: {
     fontSize: 16,
-    fontWeight: '600',
+    color: '#6B7280',
+    fontFamily: 'Nunito_500Medium',
   },
-  viewShortlistButton: {
-    marginTop: 12,
-    alignSelf: 'center',
+  detailsContainer: {
+    paddingHorizontal: 20,
+    marginBottom: 32,
   },
-  viewShortlistText: {
-    color: '#1e90ff',
-    fontSize: 15,
-    textDecorationLine: 'underline',
-    fontWeight: '500',
+  sectionTitle: {
+    fontSize: 22,
+    fontFamily: 'Nunito_700Bold',
+    color: '#1F2937',
+    marginBottom: 16,
+  },
+  detailCard: {
+    backgroundColor: '#EAF4F4',
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(164, 195, 178, 0.3)',
+  },
+  detailHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  detailLabel: {
+    fontSize: 16,
+    fontFamily: 'Nunito_600SemiBold',
+    color: '#1F2937',
+    marginLeft: 8,
+  },
+  detailValue: {
+    fontSize: 16,
+    color: '#1F2937',
+    fontFamily: 'Nunito_500Medium',
+    lineHeight: 24,
   },
   actionsContainer: {
-    width: '100%',
-    marginTop: 10,
+    paddingHorizontal: 20,
+    marginBottom: 20,
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    marginTop: 16,
-    backgroundColor: '#1e90ff',
-    elevation: 2,
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    marginBottom: 12,
+    borderWidth: 1,
+  },
+  primaryButton: {
+    backgroundColor: '#A4303F',
+    borderColor: '#A4303F',
+  },
+  secondaryButton: {
+    backgroundColor: '#EAF4F4',
+    borderColor: '#A4C3B2',
+  },
+  buttonDisabled: {
+    backgroundColor: '#E5E7EB',
+    borderColor: '#E5E7EB',
+  },
+  buttonIcon: {
+    marginRight: 8,
+  },
+  buttonText: {
+    fontSize: 16,
+    fontFamily: 'Nunito_600SemiBold',
+    color: '#FFFFFF',
+  },
+  secondaryButtonText: {
+    color: '#1F2937',
+  },
+  linkButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    marginTop: 8,
+  },
+  linkButtonText: {
+    fontSize: 16,
+    color: '#A4303F',
+    fontFamily: 'Nunito_600SemiBold',
+    marginRight: 4,
   },
 });
 

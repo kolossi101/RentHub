@@ -4,10 +4,19 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import MyPropertiesScreen from './MyPropertiesScreen';
 import ViewRequestsScreen from './ViewRequestsScreen';
+import { signOut } from 'firebase/auth';
+import { firebaseAuth } from '../../config/FirebaseConfig';
 
 const Tab = createBottomTabNavigator();
 
 const HomeScreen = ({ navigation }: any) => {
+  const handleSignOut = async () => {
+    try {
+      await signOut(firebaseAuth);
+    } catch (error) {
+      console.error('Sign-out error:', error);
+    }
+  };
   return (
     <View style={styles.container}>
       <TouchableOpacity
@@ -28,6 +37,30 @@ const HomeScreen = ({ navigation }: any) => {
               tabBarIcon: ({ color, size }) => (
                 <Icon name="home" size={size} color={color} />
               ),
+              headerStyle: {
+                backgroundColor: '#EAF4F4',
+              },
+              headerRight: () => (
+                <TouchableOpacity
+                  onPress={handleSignOut}
+                  style={{ flexDirection: 'row', padding: 15 }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: 'Nunito_600SemiBold',
+                      fontSize: 14,
+                      paddingRight: 8,
+                    }}
+                  >
+                    Logout
+                  </Text>
+                  <Icon name="logout" size={25} color="black" />
+                </TouchableOpacity>
+              ),
+              headerTintColor: 'black',
+              headerTitleStyle: {
+                fontFamily: 'Nunito_700Bold',
+              },
             }}
           />
           <Tab.Screen
