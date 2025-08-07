@@ -43,7 +43,11 @@ const PropertyDetailScreen = ({ route, navigation }: any) => {
           }
           const userSnap = await getDoc(doc(firebaseDB, 'Users', uid));
           if (userSnap.exists()) {
-            const data = userSnap.data() as UserData;
+            let data = userSnap.data() as UserData;
+            data = {
+              ...data,
+              id: uid,
+            };
             setUserData(data);
             if (data.role === 'tenant') {
               checkIfShortlisted(uid);

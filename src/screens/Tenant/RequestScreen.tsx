@@ -41,7 +41,11 @@ const RequestScreen = ({ route, navigation }: any) => {
     setIsSending(true);
 
     try {
-      const requestRef = doc(firebaseDB, 'rentalRequests', `${userData.id}_${property.id}`);
+      const requestRef = doc(
+        firebaseDB,
+        'rentalRequests',
+        `${userData.id}_${property.id}`
+      );
 
       const existing = await getDoc(requestRef);
       if (existing.exists()) {
@@ -52,7 +56,7 @@ const RequestScreen = ({ route, navigation }: any) => {
         setIsSending(false);
         return;
       }
-
+      console.log('userData', userData);
       await setDoc(requestRef, {
         ownerId: property.ownerId,
         propertyId: property.id,
