@@ -32,11 +32,9 @@ const styles = StyleSheet.create({
   errorBorder: {
     borderColor: "#A94A4A",
   },
-
   inputStyle: {
     fontSize: 16,
     fontFamily: "Nunito_400Regular",
-    borderColor: "#1C3738",
     borderWidth: 1,
     paddingHorizontal: 15,
     width: "100%",

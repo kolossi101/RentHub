@@ -11,7 +11,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { firebaseDB, storage } from '../../config/FirebaseConfig';
 import { collection, addDoc, Timestamp } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, getDownloadURL, uploadBytesResumable } from 'firebase/storage';
 import { userAuthentication } from '../../config/userAuthentication';
 
 const ListPropertyScreen = () => {
@@ -28,7 +28,7 @@ const ListPropertyScreen = () => {
 
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images", "videos"],
+      mediaTypes: ['images', 'videos'],
       allowsEditing: false,
       aspect: [4, 3],
       quality: 1,
@@ -39,20 +39,30 @@ const ListPropertyScreen = () => {
     }
   };
 
-  const uploadImageToStorage = async (uri: string): Promise<string> => {
-    const response = await fetch(uri);
-    const blob = await response.blob();
-    const filename = uri.substring(uri.lastIndexOf('/') + 1);
-    const imageRef = ref(storage, `property_images/${filename}`);
-    await uploadBytes(imageRef, blob);
-    return await getDownloadURL(imageRef);
+  const uploadImageToStorage = async (uri: string, fileName: string) => {
+    try {
+      const response = await fetch(uri);
+      const blob = await response.blob();
+
+      const imageRef = ref(storage, `property_images/${fileName}`);
+      await uploadBytesResumable(imageRef, blob);
+
+      const downloadURL = await getDownloadURL(imageRef);
+      return downloadURL;
+    } catch (error) {
+      console.error('Upload failed:', error);
+      throw error;
+    }
   };
 
   const handleListProperty = async () => {
     const { title, description, price, location } = property;
 
     if (!title || !description || !price || !location || !imageUri) {
-      Alert.alert('Validation Error', 'Please fill all fields and upload an image.');
+      Alert.alert(
+        'Validation Error',
+        'Please fill all fields and upload an image.'
+      );
       return;
     }
 
@@ -63,7 +73,8 @@ const ListPropertyScreen = () => {
 
     try {
       setUploading(true);
-      const imageUrl = await uploadImageToStorage(imageUri);
+      const fileName = imageUri.substring(imageUri.lastIndexOf('/') + 1);
+      const imageUrl = await uploadImageToStorage(imageUri, fileName);
 
       await addDoc(collection(firebaseDB, 'properties'), {
         title,

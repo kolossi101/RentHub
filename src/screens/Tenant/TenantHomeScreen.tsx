@@ -1,7 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-
 import SearchScreen from '../Shared/SearchScreen';
 import MapScreen from './MapScreen';
 import ShortlistScreen from './ShortListScreen';
@@ -14,8 +13,8 @@ const TenantHomeScreen = () => {
     <Tab.Navigator
       screenOptions={{
         headerShown: true,
-        tabBarActiveTintColor: '#10ac84',
-        tabBarInactiveTintColor: 'gray',
+        tabBarActiveTintColor: '#0D1B2A',
+        tabBarInactiveTintColor: '#E0E1DD',
       }}
     >
       <Tab.Screen
@@ -25,6 +24,7 @@ const TenantHomeScreen = () => {
           tabBarIcon: ({ color, size }) => (
             <Icon name="search" size={size} color={color} />
           ),
+          headerShown: false,
         }}
       />
       <Tab.Screen

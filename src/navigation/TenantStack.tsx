@@ -5,12 +5,32 @@ import TenantHomeScreen from '../screens/Tenant/TenantHomeScreen';
 import ShortlistScreen from '../screens/Tenant/ShortListScreen';
 import SearchScreen from '../screens/Shared/SearchScreen';
 import RequestScreen from '../screens/Tenant/RequestScreen';
+import { TouchableOpacity, Text } from 'react-native';
+import { signOut } from 'firebase/auth';
+import { firebaseAuth } from '../config/FirebaseConfig';
 
 const Stack = createNativeStackNavigator();
 
 const TenantStack = () => {
+  const handleSignOut = async () => {
+    try {
+      await signOut(firebaseAuth);
+    } catch (error) {
+      console.error('Sign-out error:', error);
+    }
+  };
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        headerRight: () => (
+          <TouchableOpacity onPress={handleSignOut}>
+            <Text style={{ color: 'red', fontWeight: 'bold', marginRight: 10 }}>
+              Sign Out
+            </Text>
+          </TouchableOpacity>
+        ),
+      }}
+    >
       <Stack.Screen
         name="TenantHome"
         component={TenantHomeScreen}

@@ -1,18 +1,17 @@
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-import React, { useState } from "react";
-import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { firebaseAuth, firebaseDB } from "../../config/FirebaseConfig";
-import styles from "../../styles/AppStyles";
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import React, { useState } from 'react';
+import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { firebaseAuth } from '../../config/FirebaseConfig';
+import styles from '../../styles/AppStyles';
 
 const SignInScreen: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
 }) => {
   const [userObject, setUserObject] = useState({
-    email: "",
-    password: "",
-    error: "",
+    email: '',
+    password: '',
+    error: '',
   });
 
   async function onSignIn() {
@@ -21,19 +20,17 @@ const SignInScreen: React.FC<NativeStackScreenProps<any>> = ({
     if (!email || !password) {
       setUserObject({
         ...userObject,
-        error: "Email and Password are required!",
+        error: 'Email and Password are required!',
       });
       return;
     }
 
     try {
-        await signInWithEmailAndPassword(
-        firebaseAuth,
-        email,
-        password
-      ).then((result) => {
-        Alert.alert('SignIn Successful!', `Welcome ${result.user.email}`);
-      });
+      await signInWithEmailAndPassword(firebaseAuth, email, password).then(
+        (result) => {
+          Alert.alert('SignIn Successful!', `Welcome ${result.user.email}`);
+        }
+      );
     } catch (err: any) {
       console.log(err);
       setUserObject({ ...userObject, error: err.message });
@@ -81,9 +78,9 @@ const SignInScreen: React.FC<NativeStackScreenProps<any>> = ({
 
       <TouchableOpacity
         style={styles.altAuthOption}
-        onPress={() => navigation.navigate("SignUpScreen")}
+        onPress={() => navigation.navigate('SignUpScreen')}
       >
-        <Text style={[styles.buttonText, { textDecorationLine: "underline" }]}>
+        <Text style={[styles.buttonText, { textDecorationLine: 'underline' }]}>
           Don't have an account? Sign up
         </Text>
       </TouchableOpacity>

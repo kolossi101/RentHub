@@ -67,7 +67,7 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
       await updateDoc(ref, {
         isActive: !currentStatus,
       });
-      fetchProperties(); // Refresh list
+      fetchProperties();
     } catch (err) {
       console.error("Failed to toggle status:", err);
       Alert.alert("Error", "Failed to update property status.");

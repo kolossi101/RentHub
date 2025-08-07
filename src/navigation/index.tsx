@@ -2,7 +2,6 @@ import { doc, getDoc } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
 import { firebaseDB } from "../config/FirebaseConfig";
 import { userAuthentication } from "../config/userAuthentication";
-import HomeStack from "./HomeStack";
 import LandlordStack from "./LandlordStack";
 import TenantStack from "./TenantStack";
 import WelcomeStack from "./WelcomeStack";

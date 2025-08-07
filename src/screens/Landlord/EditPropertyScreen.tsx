@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,26 +7,26 @@ import {
   StyleSheet,
   Alert,
   Image,
-} from "react-native";
-import * as ImagePicker from "expo-image-picker";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+} from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import {
   ref,
   deleteObject,
   uploadBytesResumable,
   getDownloadURL,
-} from "firebase/storage";
-import { firebaseDB } from "../../config/FirebaseConfig";
-import { storage } from "../../config/FirebaseConfig";
+} from 'firebase/storage';
+import { firebaseDB } from '../../config/FirebaseConfig';
+import { storage } from '../../config/FirebaseConfig';
 
 const EditPropertyScreen = ({ route, navigation }: any) => {
   const { propertyId } = route.params;
   const [property, setProperty] = useState({
-    title: "",
-    description: "",
-    price: "",
-    location: "",
-    imageUrl: "",
+    title: '',
+    description: '',
+    price: '',
+    location: '',
+    imageUrl: '',
   });
   const [newImage, setNewImage] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -34,7 +34,7 @@ const EditPropertyScreen = ({ route, navigation }: any) => {
   useEffect(() => {
     const fetchProperty = async () => {
       try {
-        const ref = doc(firebaseDB, "properties", propertyId);
+        const ref = doc(firebaseDB, 'properties', propertyId);
         const docSnap = await getDoc(ref);
         if (docSnap.exists()) {
           const data = docSnap.data();
@@ -43,14 +43,14 @@ const EditPropertyScreen = ({ route, navigation }: any) => {
             description: data.description,
             price: data.price.toString(),
             location: data.location,
-            imageUrl: data.imageUrl || "",
+            imageUrl: data.imageUrl || '',
           });
         } else {
-          Alert.alert("Error", "Property not found.");
+          Alert.alert('Error', 'Property not found.');
         }
       } catch (error) {
-        console.error("Error loading property:", error);
-        Alert.alert("Error", "Failed to load property.");
+        console.error('Error loading property:', error);
+        Alert.alert('Error', 'Failed to load property.');
       }
     };
     fetchProperty();
@@ -58,7 +58,7 @@ const EditPropertyScreen = ({ route, navigation }: any) => {
 
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images", "videos"],
+      mediaTypes: ['images', 'videos'],
       allowsEditing: false,
       quality: 1,
     });
@@ -72,38 +72,33 @@ const EditPropertyScreen = ({ route, navigation }: any) => {
   const uploadImage = async (uri: string): Promise<string> => {
     const response = await fetch(uri);
     const blob = await response.blob();
-    const filename = uri.substring(uri.lastIndexOf("/") + 1);
-    const storageRef = ref(storage, `property_images/${propertyId}_${filename}`);
-    const uploadTask = uploadBytesResumable(storageRef, blob);
+    const filename = uri.substring(uri.lastIndexOf('/') + 1);
+    const storageRef = ref(
+      storage,
+      `property_images/${propertyId}_${filename}`
+    );
 
-    return new Promise((resolve, reject) => {
-      uploadTask.on(
-        "state_changed",
-        null,
-        (error) => reject(error),
-        async () => {
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          resolve(downloadURL);
-        }
-      );
-    });
+    await uploadBytesResumable(storageRef, blob);
+
+    const downloadURL = await getDownloadURL(storageRef);
+    return downloadURL;
   };
 
   const deleteOldImage = async () => {
     if (!property.imageUrl) return;
-    const path = property.imageUrl.split("%2F")[1].split("?")[0]; // extract filename
+    const path = property.imageUrl.split('%2F')[1].split('?')[0];
     const imageRef = ref(storage, `property_images/${path}`);
     try {
       await deleteObject(imageRef);
     } catch (error) {
-      console.warn("Old image not deleted:", error); // log but continue
+      console.warn('Old image not deleted:', error);
     }
   };
 
   const handleUpdate = async () => {
     try {
       setUploading(true);
-      const ref = doc(firebaseDB, "properties", propertyId);
+      const ref = doc(firebaseDB, 'properties', propertyId);
 
       let updatedImageUrl = property.imageUrl;
 
@@ -118,11 +113,11 @@ const EditPropertyScreen = ({ route, navigation }: any) => {
         imageUrl: updatedImageUrl,
       });
 
-      Alert.alert("Success", "Property updated.");
+      Alert.alert('Success', 'Property updated.');
       navigation.goBack();
     } catch (error) {
-      console.error("Update failed:", error);
-      Alert.alert("Error", "Update failed.");
+      console.error('Update failed:', error);
+      Alert.alert('Error', 'Update failed.');
     } finally {
       setUploading(false);
     }
@@ -177,7 +172,7 @@ const EditPropertyScreen = ({ route, navigation }: any) => {
         disabled={uploading}
       >
         <Text style={styles.buttonText}>
-          {uploading ? "Updating..." : "Save Changes"}
+          {uploading ? 'Updating...' : 'Save Changes'}
         </Text>
       </TouchableOpacity>
     </View>
@@ -188,36 +183,36 @@ export default EditPropertyScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20 },
-  title: { fontSize: 24, fontWeight: "700", marginBottom: 20 },
+  title: { fontSize: 24, fontWeight: '700', marginBottom: 20 },
   imagePreview: {
-    width: "100%",
+    width: '100%',
     height: 180,
     marginBottom: 12,
     borderRadius: 8,
   },
   imageBtn: {
-    backgroundColor: "#0984e3",
+    backgroundColor: '#0984e3',
     padding: 10,
     borderRadius: 6,
-    alignItems: "center",
+    alignItems: 'center',
     marginBottom: 12,
   },
   imageBtnText: {
-    color: "#fff",
-    fontWeight: "600",
+    color: '#fff',
+    fontWeight: '600',
   },
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: '#ccc',
     padding: 10,
     marginBottom: 12,
     borderRadius: 6,
   },
   button: {
-    backgroundColor: "#10ac84",
+    backgroundColor: '#10ac84',
     padding: 15,
     borderRadius: 6,
-    alignItems: "center",
+    alignItems: 'center',
   },
-  buttonText: { color: "white", fontSize: 18, fontWeight: "600" },
+  buttonText: { color: 'white', fontSize: 18, fontWeight: '600' },
 });
