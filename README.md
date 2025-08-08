@@ -2,13 +2,9 @@
 
 A React Native mobile application built with Expo, TypeScript, Firebase Auth, and Cloud Firestore for managing rental properties. The app supports both landlords (property owners) and tenants (property seekers).
 
----
-
 ## Screenshots (Tenant)
 
 ## Screenshots (Landlady/Landlord)
-
----
 
 ## Features
 
@@ -39,8 +35,6 @@ A React Native mobile application built with Expo, TypeScript, Firebase Auth, an
 - Image upload and management
 - Push notifications (ready for implementation)
 
----
-
 ## Technology Stack
 
 - **Frontend**: React Native with Expo
@@ -53,8 +47,6 @@ A React Native mobile application built with Expo, TypeScript, Firebase Auth, an
 - **State Management**: React Context API
 - **UI Components**: React Native + Expo Vector Icons
 
----
-
 ## Prerequisites
 
 - Node.js (v16 or higher)
@@ -62,8 +54,6 @@ A React Native mobile application built with Expo, TypeScript, Firebase Auth, an
 - Expo CLI
 - Firebase project with Firestore and Authentication enabled
 - Android Studio (for Android development) or Xcode (for iOS development)
-
----
 
 ## Installation
 
@@ -102,8 +92,6 @@ A React Native mobile application built with Expo, TypeScript, Firebase Auth, an
    firebase deploy --only firestore:rules
    ```
 
----
-
 ## Running the Application
 
 1. **Install dependencies**
@@ -126,8 +114,6 @@ A React Native mobile application built with Expo, TypeScript, Firebase Auth, an
 
 3. Follow the instructions in the Expo CLI to open the app on your device or emulator.
 
----
-
 ## Firebase Configuration
 
 ### Firestore Collections
@@ -147,8 +133,6 @@ The Firestore security rules ensure:
 - Landlords can only manage their own properties
 - Tenants can only create requests for listed properties
 - Proper validation for all data operations
-
----
 
 ## Key Features Implementation
 
@@ -179,8 +163,6 @@ The Firestore security rules ensure:
 - Quick access to saved properties
 - Shortlist management for tenants
 
----
-
 ## Contributing
 
 1. Fork the repository
@@ -189,8 +171,6 @@ The Firestore security rules ensure:
 4. Add tests if applicable
 5. Submit a pull request
 
----
-
 ## Support
 
 For support and questions:
@@ -198,8 +178,6 @@ For support and questions:
 - Create an issue in the repository
 - Contact the development team
 - Check the documentation
-
----
 
 ## Future Enhancements
 
