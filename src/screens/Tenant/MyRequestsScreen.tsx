@@ -60,7 +60,7 @@ const MyRequestsScreen = () => {
     switch (status.toLowerCase()) {
       case 'approved':
         return '#10B981';
-      case 'rejected':
+      case 'denied':
         return '#EF4444';
       case 'pending':
       default:
@@ -72,7 +72,7 @@ const MyRequestsScreen = () => {
     switch (status.toLowerCase()) {
       case 'approved':
         return 'check-circle';
-      case 'rejected':
+      case 'denied':
         return 'cancel';
       case 'pending':
       default:

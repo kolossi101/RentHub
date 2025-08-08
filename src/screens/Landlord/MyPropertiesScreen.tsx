@@ -1,5 +1,5 @@
 // screens/Landlord/MyPropertiesScreen.tsx
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -87,59 +87,104 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
       onPress={() =>
         navigation.navigate("PropertyDetailScreen", { property: item })
       }
-      style={styles.card}
+      style={styles.propertyCard}
+      activeOpacity={0.95}
     >
-      {item.imageUrl && (
-        <Image
-          source={{ uri: item.imageUrl }}
-          style={styles.propertyImage}
-          resizeMode="cover"
-        />
-      )}
-
-      <View style={styles.titleRow}>
-        <Text style={styles.title}>{item.title}</Text>
-        <TouchableOpacity
-          style={styles.editButton}
-          onPress={() =>
-            navigation.navigate("EditProperty", { propertyId: item.id })
-          }
-        >
-          <AntDesign name="edit" size={20} color="#0984e3" />
-        </TouchableOpacity>
+      <View style={styles.imageContainer}>
+        {item.imageUrl ? (
+          <Image
+            source={{ uri: item.imageUrl }}
+            style={styles.propertyImage}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.placeholderImage}>
+            <Text style={styles.placeholderText}>No Image</Text>
+          </View>
+        )}
+        <View style={styles.imageOverlay} />
+        <View style={styles.priceTag}>
+          <Text style={styles.priceText}>${item.price}</Text>
+        </View>
       </View>
 
-      <Text style={styles.detail}>Price: ${item.price}</Text>
-      <Text style={styles.detail}>Location: {item.location}</Text>
+      <View style={styles.propertyInfo}>
+        <View style={styles.titleRow}>
+          <Text style={styles.propertyTitle} numberOfLines={2}>
+            {item.title}
+          </Text>
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() =>
+              navigation.navigate("EditProperty", { propertyId: item.id })
+            }
+          >
+            <AntDesign name="edit" size={20} color="#0984e3" />
+          </TouchableOpacity>
+        </View>
 
-      <View style={styles.toggleRow}>
-        <Text>Status: {item.isActive ? "Active" : "Inactive"}</Text>
-        <Switch
-          value={item.isActive}
-          onValueChange={() => toggleIsActive(item.id, item.isActive)}
-        />
+        <View style={styles.locationContainer}>
+          <Icon name="place" size={25} color="#A4303F" />
+          <Text style={styles.locationText} numberOfLines={1}>
+            {item.location}
+          </Text>
+        </View>
+
+        {item.bedrooms && item.bathrooms && (
+          <View style={styles.featuresContainer}>
+            <View style={styles.feature}>
+              <Text style={styles.featureText}>{item.bedrooms} bed</Text>
+            </View>
+            <View style={styles.feature}>
+              <Text style={styles.featureText}>{item.bathrooms} bath</Text>
+            </View>
+          </View>
+        )}
+
+        <View style={styles.toggleRow}>
+          <Text style={styles.statusText}>
+            {item.isActive ? "Active" : "Inactive"}
+          </Text>
+          <Switch
+            value={item.isActive}
+            onValueChange={() => toggleIsActive(item.id, item.isActive)}
+            trackColor={{ false: "#D1D5DB", true: "#10AC84" }}
+          />
+        </View>
       </View>
     </TouchableOpacity>
   );
 
+  const renderEmptyState = () => (
+    <View style={styles.emptyStateContainer}>
+      <Icon name="home" size={25} color="#A4303F" />
+      <Text style={styles.emptyStateTitle}>No properties listed yet</Text>
+    </View>
+  );
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerText}>My Properties</Text>
-        <TouchableOpacity
-          onPress={() => navigation.navigate("ListProperty")}
-          style={styles.addButton}
-        >
-          <Icon name="add" size={20} color="#10ac84" />
-          <Text style={styles.addText}>ADD</Text>
-        </TouchableOpacity>
-      </View>
+      <TouchableOpacity
+        style={styles.searchButton}
+        onPress={() => navigation.navigate("SearchScreen")}
+      >
+        <Icon name="search" size={20} color="#10ac84" />
+        <Text style={styles.searchText}>Search Properties</Text>
+      </TouchableOpacity>
+
       <FlatList
         data={properties}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
-        ListEmptyComponent={<Text>No properties listed yet.</Text>}
+        ListEmptyComponent={renderEmptyState}
+        contentContainerStyle={styles.listContainer}
       />
+      <TouchableOpacity
+        onPress={() => navigation.navigate("ListProperty")}
+        style={styles.addButton}
+      >
+        <Icon name="add" size={20} color="white" />
+        <Text style={styles.addText}>ADD</Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -152,67 +197,165 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: "#fff",
   },
-  header: {
+  searchButton: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    padding: 16,
     alignItems: "center",
-    backgroundColor: "#fff",
-    borderBottomWidth: 1,
-    borderBottomColor: "#eee",
+    padding: 14,
+    marginHorizontal: 12,
+    marginTop: 14,
+    borderWidth: 1,
+    borderColor: "#10ac84",
+    borderRadius: 8,
+    backgroundColor: "#eafff4",
+    marginBottom: 20,
   },
-  headerText: {
-    fontSize: 20,
-    fontWeight: "700",
+  searchText: {
+    marginLeft: 10,
+    color: "#10ac84",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  emptyStateContainer: {
+    alignItems: "center",
+    paddingVertical: 60,
+    paddingHorizontal: 40,
+  },
+  emptyStateTitle: {
+    fontSize: 24,
+    fontFamily: "Nunito_700Bold",
+    color: "#1F2937",
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  listContainer: {
+    paddingBottom: 50,
+  },
+  imageContainer: {
+    position: "relative",
+    height: 200,
   },
   propertyImage: {
     width: "100%",
-    height: 180,
-    borderRadius: 6,
-    marginBottom: 10,
+    height: "100%",
   },
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  title: {
-    fontSize: 18,
-    fontWeight: "700",
-    flex: 1,
-    marginRight: 10,
+  propertyTitle: {
+    fontSize: 20,
+    fontFamily: "Nunito_700Bold",
+    color: "#1F2937",
+    marginBottom: 8,
+    lineHeight: 26,
   },
   editButton: {
     padding: 4,
   },
 
-  card: {
-    padding: 16,
-    marginBottom: 12,
-    backgroundColor: "#cadcee9a",
-    borderRadius: 8,
-    borderWidth: 1.5,
-  },
   addButton: {
+    position: "absolute",
+    bottom: 20,
+    left: 20,
+    right: 20,
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    justifyContent: "center",
+    backgroundColor: "#A4303F",
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    marginTop: 12,
+    gap: 8,
   },
-
   addText: {
-    color: "#10ac84",
-    fontWeight: "600",
-    fontSize: 16,
-  },
-
-  detail: {
-    fontSize: 14,
-    marginTop: 2,
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontFamily: "Nunito_700Bold",
   },
   toggleRow: {
-    marginTop: 10,
+    marginTop: 0,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+  },
+  statusText: {
+    fontSize: 16,
+    fontFamily: "Nunito_500Medium",
+    color: "#1F2937",
+    marginRight: 5,
+  },
+  propertyCard: {
+    backgroundColor: "#EAF4F4",
+    borderRadius: 16,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#A4C3B2",
+    marginBottom: 12,
+    paddingBottom: 10,
+  },
+  placeholderImage: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: "#E5E7EB",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  placeholderText: {
+    color: "#9CA3AF",
+    fontSize: 16,
+    fontFamily: "Nunito_500Medium",
+  },
+  imageOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.1)",
+  },
+  priceTag: {
+    position: "absolute",
+    top: 16,
+    right: 16,
+    backgroundColor: "#A4C3B2",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  priceText: {
+    fontSize: 16,
+    fontFamily: "Nunito_700Bold",
+  },
+  propertyInfo: {
+    paddingRight: 20,
+    paddingLeft: 20,
+    paddingTop: 20,
+  },
+  locationContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 0,
+  },
+  locationText: {
+    fontSize: 16,
+    color: "#1F2937",
+    fontFamily: "Nunito_500Medium",
+    flex: 1,
+  },
+  featuresContainer: {
+    flexDirection: "row",
+    gap: 16,
+  },
+  feature: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  featureText: {
+    fontSize: 14,
+    color: "#6B7280",
+    fontFamily: "Nunito_500Medium",
   },
 });

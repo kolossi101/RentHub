@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -7,12 +7,14 @@ import {
   StyleSheet,
   Alert,
   Image,
-} from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
-import { firebaseDB, storage } from '../../config/FirebaseConfig';
-import { collection, addDoc, Timestamp } from 'firebase/firestore';
-import { ref, getDownloadURL, uploadBytesResumable } from 'firebase/storage';
-import { userAuthentication } from '../../config/userAuthentication';
+  ScrollView,
+} from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { firebaseDB, storage } from "../../config/FirebaseConfig";
+import { collection, addDoc, Timestamp } from "firebase/firestore";
+import { ref, getDownloadURL, uploadBytesResumable } from "firebase/storage";
+import { userAuthentication } from "../../config/userAuthentication";
+import Icon from "react-native-vector-icons/Ionicons";
 
 const ListPropertyScreen = () => {
   const { user } = userAuthentication();
@@ -20,15 +22,15 @@ const ListPropertyScreen = () => {
   const [uploading, setUploading] = useState(false);
 
   const [property, setProperty] = useState({
-    title: '',
-    description: '',
-    price: '',
-    location: '',
+    title: "",
+    description: "",
+    price: "",
+    location: "",
   });
 
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images', 'videos'],
+      mediaTypes: ["images", "videos"],
       allowsEditing: false,
       aspect: [4, 3],
       quality: 1,
@@ -50,7 +52,7 @@ const ListPropertyScreen = () => {
       const downloadURL = await getDownloadURL(imageRef);
       return downloadURL;
     } catch (error) {
-      console.error('Upload failed:', error);
+      console.error("Upload failed:", error);
       throw error;
     }
   };
@@ -60,23 +62,23 @@ const ListPropertyScreen = () => {
 
     if (!title || !description || !price || !location || !imageUri) {
       Alert.alert(
-        'Validation Error',
-        'Please fill all fields and upload an image.'
+        "Validation Error",
+        "Please fill all fields and upload an image."
       );
       return;
     }
 
     if (!user?.uid) {
-      Alert.alert('Error', 'User not authenticated.');
+      Alert.alert("Error", "User not authenticated.");
       return;
     }
 
     try {
       setUploading(true);
-      const fileName = imageUri.substring(imageUri.lastIndexOf('/') + 1);
+      const fileName = imageUri.substring(imageUri.lastIndexOf("/") + 1);
       const imageUrl = await uploadImageToStorage(imageUri, fileName);
 
-      await addDoc(collection(firebaseDB, 'properties'), {
+      await addDoc(collection(firebaseDB, "properties"), {
         title,
         description,
         price: parseFloat(price),
@@ -87,12 +89,12 @@ const ListPropertyScreen = () => {
         createdAt: Timestamp.now(),
       });
 
-      setProperty({ title: '', description: '', price: '', location: '' });
+      setProperty({ title: "", description: "", price: "", location: "" });
       setImageUri(null);
-      Alert.alert('Success', 'Property listed successfully!');
+      Alert.alert("Success", "Property listed successfully!");
     } catch (error) {
-      console.error('Listing failed:', error);
-      Alert.alert('Error', 'Failed to list property.');
+      console.error("Listing failed:", error);
+      Alert.alert("Error", "Failed to list property.");
     } finally {
       setUploading(false);
     }
@@ -100,51 +102,88 @@ const ListPropertyScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>List a New Property</Text>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={styles.headerContainer}>
+          <Icon name="add-circle" size={32} color="#A4303F" />
+          <Text style={styles.subtitle}>List Your New Property</Text>
+        </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Title"
-        value={property.title}
-        onChangeText={(text) => setProperty({ ...property, title: text })}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Description"
-        value={property.description}
-        onChangeText={(text) => setProperty({ ...property, description: text })}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Price"
-        keyboardType="numeric"
-        value={property.price}
-        onChangeText={(text) => setProperty({ ...property, price: text })}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Location"
-        value={property.location}
-        onChangeText={(text) => setProperty({ ...property, location: text })}
-      />
+        <View style={styles.formContainer}>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Title</Text>
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={styles.input}
+                placeholder="Add property name"
+                value={property.title}
+                onChangeText={(text) =>
+                  setProperty({ ...property, title: text })
+                }
+              />
+            </View>
+          </View>
 
-      <TouchableOpacity style={styles.uploadButton} onPress={pickImage}>
-        <Text style={styles.buttonText}>Choose Property Image</Text>
-      </TouchableOpacity>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Descrption</Text>
+            <View style={[styles.inputContainer, styles.messageInputContainer]}>
+              <TextInput
+                style={(styles.input, styles.messageInput)}
+                placeholder="Add Description"
+                value={property.description}
+                onChangeText={(text) =>
+                  setProperty({ ...property, description: text })
+                }
+              />
+            </View>
+          </View>
 
-      {imageUri && (
-        <Image source={{ uri: imageUri }} style={styles.imagePreview} />
-      )}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Title</Text>
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={styles.input}
+                placeholder="Price"
+                keyboardType="numeric"
+                value={property.price}
+                onChangeText={(text) =>
+                  setProperty({ ...property, price: text })
+                }
+              />
+            </View>
+          </View>
 
-      <TouchableOpacity
-        style={[styles.button, uploading && { backgroundColor: '#ccc' }]}
-        onPress={handleListProperty}
-        disabled={uploading}
-      >
-        <Text style={styles.buttonText}>
-          {uploading ? 'Uploading...' : 'Submit Property'}
-        </Text>
-      </TouchableOpacity>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Title</Text>
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={styles.input}
+                placeholder="Location"
+                value={property.location}
+                onChangeText={(text) =>
+                  setProperty({ ...property, location: text })
+                }
+              />
+            </View>
+          </View>
+
+          <TouchableOpacity style={styles.uploadButton} onPress={pickImage}>
+            <Text style={styles.buttonText}>Choose Property Image</Text>
+          </TouchableOpacity>
+
+          {imageUri && (
+            <Image source={{ uri: imageUri }} style={styles.imagePreview} />
+          )}
+        </View>
+        <TouchableOpacity
+          style={[styles.button, uploading && { backgroundColor: "#ccc" }]}
+          onPress={handleListProperty}
+          disabled={uploading}
+        >
+          <Text style={styles.buttonText}>
+            {uploading ? "Uploading..." : "Submit Property"}
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
     </View>
   );
 };
@@ -155,45 +194,93 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
+  headerContainer: {
+    alignItems: "center",
+    paddingVertical: 20,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: "#6B7280",
+    fontFamily: "Nunito_500Medium",
+    textAlign: "center",
+    lineHeight: 24,
+  },
+
+  formContainer: {
+    backgroundColor: "#EAF4F4",
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: "#A4C3B2",
+  },
+  inputGroup: {
     marginBottom: 20,
   },
-  input: {
+  label: {
+    fontSize: 16,
+    fontFamily: "Nunito_600SemiBold",
+    color: "#1F2937",
+    marginBottom: 8,
+  },
+  inputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F9FAFB",
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 6,
-    padding: 10,
-    marginBottom: 12,
+    borderColor: "#E5E7EB",
+    paddingHorizontal: 16,
+    minHeight: 52,
+  },
+  messageInputContainer: {
+    alignItems: "flex-start",
+    paddingVertical: 16,
+  },
+  messageIcon: {
+    marginTop: 15,
+  },
+  input: {
+    flex: 1,
+    fontSize: 16,
+    color: "#1F2937",
+    fontFamily: "Nunito_500Medium",
+    marginLeft: 12,
+  },
+  messageInput: {
+    minHeight: 120,
+    textAlignVertical: "top",
   },
   button: {
-    backgroundColor: '#10ac84',
-    padding: 15,
-    borderRadius: 6,
-    alignItems: 'center',
-    marginTop: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#A4303F",
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    marginTop: 12,
+    gap: 8,
   },
   uploadButton: {
-    backgroundColor: '#0984e3',
+    backgroundColor: "#0984e3",
     padding: 10,
     borderRadius: 6,
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 10,
   },
   buttonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 16,
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontFamily: "Nunito_700Bold",
   },
   imagePreview: {
-    width: '100%',
+    width: "100%",
     height: 200,
     borderRadius: 6,
     marginVertical: 12,
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: "#ccc",
   },
 });
