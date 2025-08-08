@@ -2,16 +2,6 @@
 
 A React Native mobile application built with Expo, TypeScript, Firebase Auth, and Cloud Firestore for managing rental properties. The app supports both landlords (property owners) and tenants (property seekers).
 
-## Screenshots (Tenant)
-
-<img width="661" height="718" alt="auth" src="https://github.com/user-attachments/assets/8fda39fc-f563-4664-8ab9-30e78a53c657" />
-
-## Screenshots (Landlady/Landlord)
-
-## Auth
-
-## Shared
-
 ## Features
 
 ### For Landladies/Landlords
@@ -40,6 +30,24 @@ A React Native mobile application built with Expo, TypeScript, Firebase Auth, an
 - Map integration for property locations
 - Image upload and management
 - Push notifications (ready for implementation)
+
+## Auth
+
+<img width="661" height="718" alt="auth" src="https://github.com/user-attachments/assets/8fda39fc-f563-4664-8ab9-30e78a53c657" />
+
+## Screenshots (Tenant)
+
+<img width="923" height="668" alt="tenant" src="https://github.com/user-attachments/assets/95a2a3c6-71de-461a-bb70-5db2aea7329a" />
+
+## Screenshots (Landlady/Landlord)
+
+<img width="666" height="725" alt="landlord-tabs" src="https://github.com/user-attachments/assets/b8d1e082-7400-4c06-9e32-4bd0c1e3d5c7" />
+
+<img width="986" height="716" alt="landlord-list-edit" src="https://github.com/user-attachments/assets/74495a95-5263-4943-ba38-1198b7c30661" />
+
+## Shared
+
+<img width="921" height="668" alt="shared" src="https://github.com/user-attachments/assets/9dd2bb7b-7860-48b2-80d9-82486759b362" />
 
 ## Technology Stack
 
