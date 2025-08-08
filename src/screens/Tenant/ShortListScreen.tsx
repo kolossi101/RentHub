@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
-  StatusBar,
   Image,
 } from 'react-native';
 import { firebaseDB } from '../../config/FirebaseConfig';
@@ -138,7 +137,6 @@ const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({
         <View style={styles.priceTag}>
           <Text style={styles.priceText}>${item.price}</Text>
         </View>
-        
       </View>
 
       <View style={styles.propertyInfo}>
@@ -197,7 +195,6 @@ const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <StatusBar barStyle="dark-content" backgroundColor="#FFFBFC" />
         <ActivityIndicator size="large" color="#A4303F" />
         <Text style={styles.loadingText}>Loading your shortlist...</Text>
       </View>
@@ -207,7 +204,6 @@ const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({
   if (!UID) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="#FFFBFC" />
         <View style={styles.emptyStateContainer}>
           <Icon name="account-circle" size={64} color="#A4303F" />
           <Text style={styles.emptyStateTitle}>Login Required</Text>

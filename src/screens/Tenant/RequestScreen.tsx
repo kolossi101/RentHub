@@ -8,7 +8,6 @@ import {
   Alert,
   ActivityIndicator,
   ScrollView,
-  StatusBar,
 } from 'react-native';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { firebaseDB } from '../../config/FirebaseConfig';
@@ -88,7 +87,7 @@ const RequestScreen = ({ route, navigation }: any) => {
   if (isSending) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#A4303F" />
         <Text style={styles.loadingText}>Sending request...</Text>
       </View>
     );
@@ -96,7 +95,6 @@ const RequestScreen = ({ route, navigation }: any) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContainer}

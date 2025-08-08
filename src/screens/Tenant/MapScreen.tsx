@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { View, StyleSheet, Text, Alert } from "react-native";
-import MapView, { Marker } from "react-native-maps";
-import * as Location from "expo-location";
-import { firebaseDB } from "../../config/FirebaseConfig";
-import { collection, getDocs } from "firebase/firestore";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet, Text, Alert, ActivityIndicator } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
+import * as Location from 'expo-location';
+import { firebaseDB } from '../../config/FirebaseConfig';
+import { collection, getDocs } from 'firebase/firestore';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
   const [properties, setProperties] = useState<any[]>([]);
@@ -21,14 +21,14 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
       }
       return null;
     } catch (error) {
-      console.error("Geocoding failed:", error);
+      console.error('Geocoding failed:', error);
       return null;
     }
   };
 
   const fetchProperties = async () => {
     try {
-      const propertyDocs = await getDocs(collection(firebaseDB, "properties"));
+      const propertyDocs = await getDocs(collection(firebaseDB, 'properties'));
 
       const geocodedProps: any[] = [];
 
@@ -50,15 +50,15 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
 
       setProperties(geocodedProps);
     } catch (error) {
-      console.error("Error fetching properties:", error);
-      Alert.alert("Error", "Could not load properties.");
+      console.error('Error fetching properties:', error);
+      Alert.alert('Error', 'Could not load properties.');
     }
   };
 
   const getUserLocation = async () => {
     const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert("Permission denied", "Location permission is required.");
+    if (status !== 'granted') {
+      Alert.alert('Permission denied', 'Location permission is required.');
       return;
     }
 
@@ -78,7 +78,8 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
 
   if (!region) {
     return (
-      <View style={styles.loading}>
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#A4303F" />
         <Text style={styles.loadingText}>Loading map data...</Text>
       </View>
     );
@@ -96,7 +97,7 @@ const MapScreen: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
           title={property.title}
           description={property.address}
           onPress={() =>
-            navigation.navigate("PropertyDetailScreen", { property })
+            navigation.navigate('PropertyDetailScreen', { property })
           }
         />
       ))}
@@ -110,14 +111,16 @@ const styles = StyleSheet.create({
   map: {
     flex: 1,
   },
-  loading: {
+  loadingContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
   },
   loadingText: {
-    fontSize: 18,
-    color: "#10ac84",
-    fontWeight: "bold",
+    marginTop: 16,
+    fontSize: 16,
+    color: '#6B7280',
+    fontFamily: 'Nunito_500Medium',
   },
 });

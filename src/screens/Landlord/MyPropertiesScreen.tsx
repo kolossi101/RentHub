@@ -1,5 +1,5 @@
 // screens/Landlord/MyPropertiesScreen.tsx
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   Alert,
   TouchableOpacity,
   Image,
-} from "react-native";
+} from 'react-native';
 import {
   collection,
   doc,
@@ -17,13 +17,13 @@ import {
   query,
   updateDoc,
   where,
-} from "firebase/firestore";
-import { useFocusEffect } from "@react-navigation/native";
-import { firebaseDB } from "../../config/FirebaseConfig";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import AntDesign from "react-native-vector-icons/AntDesign";
-import Icon from "react-native-vector-icons/MaterialIcons";
-import { userAuthentication } from "../../config/userAuthentication";
+} from 'firebase/firestore';
+import { useFocusEffect } from '@react-navigation/native';
+import { firebaseDB } from '../../config/FirebaseConfig';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import { userAuthentication } from '../../config/userAuthentication';
 
 const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
@@ -33,19 +33,19 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
 
   const fetchProperties = async () => {
     try {
-      console.log("User object:", user);
+      console.log('User object:', user);
 
-      console.log("User info:");
+      console.log('User info:');
       console.log(JSON.stringify(user?.uid));
 
       if (!user?.uid) {
-        Alert.alert("Error", "User not authenticated. Please sign in again.");
+        Alert.alert('Error', 'User not authenticated. Please sign in again.');
         return;
       }
 
       const q = query(
-        collection(firebaseDB, "properties"),
-        where("ownerId", "==", user?.uid)
+        collection(firebaseDB, 'properties'),
+        where('ownerId', '==', user?.uid)
       );
 
       const snapshot = await getDocs(q);
@@ -56,21 +56,21 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
 
       setProperties(items);
     } catch (error) {
-      console.error("Error fetching properties:", error);
-      Alert.alert("Error", "Failed to load properties.");
+      console.error('Error fetching properties:', error);
+      Alert.alert('Error', 'Failed to load properties.');
     }
   };
 
   const toggleIsActive = async (propertyId: string, currentStatus: boolean) => {
     try {
-      const ref = doc(firebaseDB, "properties", propertyId);
+      const ref = doc(firebaseDB, 'properties', propertyId);
       await updateDoc(ref, {
         isActive: !currentStatus,
       });
       fetchProperties();
     } catch (err) {
-      console.error("Failed to toggle status:", err);
-      Alert.alert("Error", "Failed to update property status.");
+      console.error('Failed to toggle status:', err);
+      Alert.alert('Error', 'Failed to update property status.');
     }
   };
 
@@ -85,7 +85,7 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
   const renderItem = ({ item }: { item: any }) => (
     <TouchableOpacity
       onPress={() =>
-        navigation.navigate("PropertyDetailScreen", { property: item })
+        navigation.navigate('PropertyDetailScreen', { property: item })
       }
       style={styles.propertyCard}
       activeOpacity={0.95}
@@ -116,10 +116,10 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
           <TouchableOpacity
             style={styles.editButton}
             onPress={() =>
-              navigation.navigate("EditProperty", { propertyId: item.id })
+              navigation.navigate('EditProperty', { propertyId: item.id })
             }
           >
-            <AntDesign name="edit" size={20} color="#0984e3" />
+            <AntDesign name="edit" size={30} color="#19323C" />
           </TouchableOpacity>
         </View>
 
@@ -143,12 +143,13 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
 
         <View style={styles.toggleRow}>
           <Text style={styles.statusText}>
-            {item.isActive ? "Active" : "Inactive"}
+            {item.isActive ? 'Active' : 'Inactive'}
           </Text>
           <Switch
             value={item.isActive}
             onValueChange={() => toggleIsActive(item.id, item.isActive)}
-            trackColor={{ false: "#D1D5DB", true: "#10AC84" }}
+            trackColor={{ false: '#D1D5DB', true: '#C2C5BB' }}
+            thumbColor={item.isActive ? '#88AB75' : '#F4F3F4'}
           />
         </View>
       </View>
@@ -165,9 +166,9 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
     <View style={styles.container}>
       <TouchableOpacity
         style={styles.searchButton}
-        onPress={() => navigation.navigate("SearchScreen")}
+        onPress={() => navigation.navigate('SearchScreen')}
       >
-        <Icon name="search" size={20} color="#10ac84" />
+        <Icon name="search" size={25} color="#FFFFFF" />
         <Text style={styles.searchText}>Search Properties</Text>
       </TouchableOpacity>
 
@@ -179,7 +180,7 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
         contentContainerStyle={styles.listContainer}
       />
       <TouchableOpacity
-        onPress={() => navigation.navigate("ListProperty")}
+        onPress={() => navigation.navigate('ListProperty')}
         style={styles.addButton}
       >
         <Icon name="add" size={20} color="white" />
@@ -195,58 +196,59 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: "#fff",
+    backgroundColor: '#fff',
+    justifyContent: 'center',
   },
   searchButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 14,
-    marginHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
     marginTop: 14,
-    borderWidth: 1,
-    borderColor: "#10ac84",
     borderRadius: 8,
-    backgroundColor: "#eafff4",
+    backgroundColor: '#88AB75',
     marginBottom: 20,
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+    width: '100%',
   },
   searchText: {
     marginLeft: 10,
-    color: "#10ac84",
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 18,
+    fontFamily: 'Nunito_700Bold',
+    color: '#FFFFFF',
   },
   emptyStateContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     paddingVertical: 60,
     paddingHorizontal: 40,
   },
   emptyStateTitle: {
     fontSize: 24,
-    fontFamily: "Nunito_700Bold",
-    color: "#1F2937",
+    fontFamily: 'Nunito_700Bold',
+    color: '#1F2937',
     marginBottom: 8,
-    textAlign: "center",
+    textAlign: 'center',
   },
   listContainer: {
     paddingBottom: 50,
   },
   imageContainer: {
-    position: "relative",
+    position: 'relative',
     height: 200,
   },
   propertyImage: {
-    width: "100%",
-    height: "100%",
+    width: '100%',
+    height: '100%',
   },
   titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   propertyTitle: {
     fontSize: 20,
-    fontFamily: "Nunito_700Bold",
-    color: "#1F2937",
+    fontFamily: 'Nunito_700Bold',
+    color: '#1F2937',
     marginBottom: 8,
     lineHeight: 26,
   },
@@ -255,14 +257,14 @@ const styles = StyleSheet.create({
   },
 
   addButton: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 20,
     left: 20,
     right: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#A4303F",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#A4303F',
     paddingVertical: 16,
     paddingHorizontal: 24,
     borderRadius: 12,
@@ -270,64 +272,64 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   addText: {
-    color: "#FFFFFF",
+    color: '#FFFFFF',
     fontSize: 18,
-    fontFamily: "Nunito_700Bold",
+    fontFamily: 'Nunito_700Bold',
   },
   toggleRow: {
     marginTop: 0,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   statusText: {
     fontSize: 16,
-    fontFamily: "Nunito_500Medium",
-    color: "#1F2937",
+    fontFamily: 'Nunito_500Medium',
+    color: '#1F2937',
     marginRight: 5,
   },
   propertyCard: {
-    backgroundColor: "#EAF4F4",
+    backgroundColor: '#EAF4F4',
     borderRadius: 16,
-    overflow: "hidden",
+    overflow: 'hidden',
     borderWidth: 1,
-    borderColor: "#A4C3B2",
+    borderColor: '#A4C3B2',
     marginBottom: 12,
     paddingBottom: 10,
   },
   placeholderImage: {
-    width: "100%",
-    height: "100%",
-    backgroundColor: "#E5E7EB",
-    justifyContent: "center",
-    alignItems: "center",
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#E5E7EB',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   placeholderText: {
-    color: "#9CA3AF",
+    color: '#9CA3AF',
     fontSize: 16,
-    fontFamily: "Nunito_500Medium",
+    fontFamily: 'Nunito_500Medium',
   },
   imageOverlay: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.1)",
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
   },
   priceTag: {
-    position: "absolute",
+    position: 'absolute',
     top: 16,
     right: 16,
-    backgroundColor: "#A4C3B2",
+    backgroundColor: '#88AB75',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 1,
   },
   priceText: {
+    color: '#FFFFFF',
     fontSize: 16,
-    fontFamily: "Nunito_700Bold",
+    fontFamily: 'Nunito_700Bold',
   },
   propertyInfo: {
     paddingRight: 20,
@@ -335,27 +337,27 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   locationContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 0,
   },
   locationText: {
     fontSize: 16,
-    color: "#1F2937",
-    fontFamily: "Nunito_500Medium",
+    color: '#1F2937',
+    fontFamily: 'Nunito_500Medium',
     flex: 1,
   },
   featuresContainer: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 16,
   },
   feature: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   featureText: {
     fontSize: 14,
-    color: "#6B7280",
-    fontFamily: "Nunito_500Medium",
+    color: '#6B7280',
+    fontFamily: 'Nunito_500Medium',
   },
 });

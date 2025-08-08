@@ -77,9 +77,9 @@ const ViewRequestsScreen = () => {
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case "approved":
-        return "#10B981";
+        return "#88AB75";
       case "denied":
-        return "#EF4444";
+        return "#A4303F";
       case "pending":
       default:
         return "#F59E0B";

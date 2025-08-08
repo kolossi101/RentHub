@@ -371,15 +371,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 16,
     right: 16,
-    backgroundColor: '#A4C3B2',
+    backgroundColor: '#88AB75',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 12,
   },
   priceText: {
+    color: '#ffffff',
     fontSize: 18,
     fontFamily: 'Nunito_700Bold',
-    color: '#0D1F2D',
   },
   propertyInfoContainer: {
     paddingHorizontal: 20,

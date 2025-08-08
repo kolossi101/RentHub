@@ -74,7 +74,7 @@ const LandlordStack = () => {
       <Stack.Screen
         name="PropertyDetailScreen"
         component={PropertyDetailScreen}
-        options={{ title: "Property Details" }}
+        options={{ title: "Details" }}
       />
     </Stack.Navigator>
   );

@@ -64,14 +64,6 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
     setFilteredProperties(allProperties);
   };
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-    }).format(price);
-  };
-
   const renderProperty = ({ item }: { item: any }) => (
     <TouchableOpacity
       style={styles.propertyCard}
@@ -94,7 +86,7 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
         )}
         <View style={styles.imageOverlay} />
         <View style={styles.priceTag}>
-          <Text style={styles.priceText}>{formatPrice(item.price)}</Text>
+          <Text style={styles.priceText}>${item.price}</Text>
         </View>
       </View>
 
@@ -141,8 +133,8 @@ const SearchScreen: React.FC<NativeStackScreenProps<any>> = ({
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#2563EB" />
-        <Text style={styles.loadingText}>Loading properties...</Text>
+        <ActivityIndicator size="large" color="#A4303F" />
+        <Text style={styles.loadingText}>Loading property list...</Text>
       </View>
     );
   }

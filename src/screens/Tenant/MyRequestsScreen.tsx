@@ -6,7 +6,6 @@ import {
   StyleSheet,
   ActivityIndicator,
   Alert,
-  StatusBar,
   TouchableOpacity,
 } from 'react-native';
 import { collection, query, where, getDocs } from 'firebase/firestore';
@@ -59,9 +58,9 @@ const MyRequestsScreen = () => {
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case 'approved':
-        return '#10B981';
+        return '#88AB75';
       case 'denied':
-        return '#EF4444';
+        return '#A4303F';
       case 'pending':
       default:
         return '#F59E0B';
@@ -147,7 +146,7 @@ const MyRequestsScreen = () => {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#A4303F" />
         <Text style={styles.loadingText}>Loading your requests...</Text>
       </View>
     );
@@ -155,8 +154,6 @@ const MyRequestsScreen = () => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
-
       <View style={styles.headerContainer}>
         <Text style={styles.requestCount}>
           {requests.length} request{requests.length !== 1 ? 's' : ''} submitted
