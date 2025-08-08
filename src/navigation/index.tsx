@@ -42,7 +42,7 @@ const RootNavigation = () => {
 
   if (!user) return <WelcomeStack />;
   if (loading) return null;
-  console.log(`Role: ${role}`);
+
   if (role === "landlord")
    return <LandlordStack />;
   if (role === "tenant") return <TenantStack />;

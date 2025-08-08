@@ -57,7 +57,7 @@ const RequestScreen = ({ route, navigation }: any) => {
         setIsSending(false);
         return;
       }
-      console.log('userData', userData);
+     
       await setDoc(requestRef, {
         ownerId: property.ownerId,
         propertyId: property.id,

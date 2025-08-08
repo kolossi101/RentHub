@@ -26,11 +26,7 @@ const SignInScreen: React.FC<NativeStackScreenProps<any>> = ({
     }
 
     try {
-      await signInWithEmailAndPassword(firebaseAuth, email, password).then(
-        (result) => {
-          Alert.alert('SignIn Successful!', `Welcome ${result.user.email}`);
-        }
-      );
+      await signInWithEmailAndPassword(firebaseAuth, email, password);
     } catch (err: any) {
       console.log(err);
       setUserObject({ ...userObject, error: err.message });

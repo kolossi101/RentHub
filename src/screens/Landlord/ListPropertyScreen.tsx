@@ -102,7 +102,10 @@ const ListPropertyScreen = () => {
 
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 30 }}
+      >
         <View style={styles.headerContainer}>
           <Icon name="add-circle" size={32} color="#A4303F" />
           <Text style={styles.subtitle}>List Your New Property</Text>
@@ -207,7 +210,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 24,
   },
-
   formContainer: {
     backgroundColor: '#EAF4F4',
     borderRadius: 16,

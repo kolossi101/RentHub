@@ -150,17 +150,6 @@ const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({
               {item.location}
             </Text>
           </View>
-
-          {item.bedrooms && item.bathrooms && (
-            <View style={styles.featuresContainer}>
-              <View style={styles.feature}>
-                <Text style={styles.featureText}>{item.bedrooms} bed</Text>
-              </View>
-              <View style={styles.feature}>
-                <Text style={styles.featureText}>{item.bathrooms} bath</Text>
-              </View>
-            </View>
-          )}
         </View>
         <View>
           <TouchableOpacity
@@ -346,16 +335,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 16,
     right: 16,
-    backgroundColor: '#A4C3B2',
+    backgroundColor: '#88AB75',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
-    borderWidth: 1,
   },
   priceText: {
     fontSize: 16,
     fontFamily: 'Nunito_700Bold',
-    color: '#0D1F2D',
+    color: '#FFFFFF',
   },
   favoriteButton: {
     position: 'absolute',

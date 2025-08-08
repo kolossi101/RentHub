@@ -33,11 +33,7 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
 
   const fetchProperties = async () => {
     try {
-      console.log('User object:', user);
-
-      console.log('User info:');
-      console.log(JSON.stringify(user?.uid));
-
+  
       if (!user?.uid) {
         Alert.alert('Error', 'User not authenticated. Please sign in again.');
         return;
@@ -130,17 +126,6 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
           </Text>
         </View>
 
-        {item.bedrooms && item.bathrooms && (
-          <View style={styles.featuresContainer}>
-            <View style={styles.feature}>
-              <Text style={styles.featureText}>{item.bedrooms} bed</Text>
-            </View>
-            <View style={styles.feature}>
-              <Text style={styles.featureText}>{item.bathrooms} bath</Text>
-            </View>
-          </View>
-        )}
-
         <View style={styles.toggleRow}>
           <Text style={styles.statusText}>
             {item.isActive ? 'Active' : 'Inactive'}
@@ -158,7 +143,7 @@ const MyPropertiesScreen: React.FC<NativeStackScreenProps<any>> = ({
 
   const renderEmptyState = () => (
     <View style={styles.emptyStateContainer}>
-      <Icon name="home" size={25} color="#A4303F" />
+      <Icon name="home" size={40} color="#A4303F" />
       <Text style={styles.emptyStateTitle}>No properties listed yet</Text>
     </View>
   );

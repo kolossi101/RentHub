@@ -37,10 +37,6 @@ const SignUpScreen: React.FC<NativeStackScreenProps<any>> = ({
     try {
       await createUserWithEmailAndPassword(firebaseAuth, email, password).then(
         async (result) => {
-          Alert.alert(
-            'User Created Successfully!',
-            `Welcome ${result.user.email}`
-          );
           await setDoc(doc(firebaseDB, 'Users', result.user.uid), {
             email,
             role,
