@@ -31,7 +31,7 @@ A React Native mobile application built with Expo, TypeScript, Firebase Auth, an
 - Image upload and management
 - Push notifications (ready for implementation)
 
-## Auth
+## Screenshots (Auth)
 
 <img width="661" height="718" alt="auth" src="https://github.com/user-attachments/assets/8fda39fc-f563-4664-8ab9-30e78a53c657" />
 
@@ -45,7 +45,7 @@ A React Native mobile application built with Expo, TypeScript, Firebase Auth, an
 
 <img width="986" height="716" alt="landlord-list-edit" src="https://github.com/user-attachments/assets/74495a95-5263-4943-ba38-1198b7c30661" />
 
-## Shared
+## Screenshots (Shared)
 
 <img width="921" height="668" alt="shared" src="https://github.com/user-attachments/assets/9dd2bb7b-7860-48b2-80d9-82486759b362" />
 
