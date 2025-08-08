@@ -138,12 +138,7 @@ const ShortlistScreen: React.FC<NativeStackScreenProps<any>> = ({
         <View style={styles.priceTag}>
           <Text style={styles.priceText}>${item.price}</Text>
         </View>
-        <TouchableOpacity
-          style={styles.favoriteButton}
-          onPress={() => handleRemove(item.id)}
-        >
-          <Icon name="favorite" size={20} color="#A4303F" />
-        </TouchableOpacity>
+        
       </View>
 
       <View style={styles.propertyInfo}>
