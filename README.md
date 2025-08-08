@@ -4,7 +4,7 @@ A React Native mobile application built with Expo, TypeScript, Firebase Auth, an
 
 ## Screenshots (Tenant)
 
-<img width="828" height="899" alt="auth" src="https://github.com/user-attachments/assets/8966dab7-b739-4dd8-af85-f111ef452da3" />
+<img width="661" height="718" alt="auth" src="https://github.com/user-attachments/assets/8fda39fc-f563-4664-8ab9-30e78a53c657" />
 
 ## Screenshots (Landlady/Landlord)
 
